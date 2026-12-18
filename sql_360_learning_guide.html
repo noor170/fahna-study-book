@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL 360° Learning Guide — RDBMS, NoSQL, Graph & RA Exam Prep</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --panel: #111827;
+      --panel-2: #172033;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --border: #263248;
+      --code-bg: #060911;
+      --warn: #f59e0b;
+    }
+    html[data-theme="light"] {
+      --bg: #f4f6fa;
+      --panel: #ffffff;
+      --panel-2: #eef2f7;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #16a34a;
+      --border: #cbd5e1;
+      --code-bg: #0f172a;
+      --warn: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      min-height: 100vh;
+    }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 18px 14px;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .pill {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56,189,248,0.16);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .search {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+    .nav-group { margin-bottom: 12px; }
+    .nav-group-title {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+      padding: 6px 8px;
+    }
+    .nav-link {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 7px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+      margin-bottom: 2px;
+    }
+    .nav-link:hover, .nav-link.active {
+      background: rgba(56,189,248,0.14);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    main {
+      padding: 28px 36px 80px;
+      max-width: 1120px;
+      width: 100%;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 22px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.85rem; }
+    h2 { margin: 0 0 10px; font-size: 1.32rem; color: var(--accent); }
+    h3 { margin: 16px 0 6px; font-size: 1.02rem; }
+    p { margin: 0 0 10px; line-height: 1.62; }
+    ul, ol { margin: 0 0 12px; padding-left: 22px; line-height: 1.58; }
+    pre {
+      position: relative;
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      border: 1px solid var(--border);
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 0.74rem;
+      padding: 3px 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.88rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: var(--panel-2); }
+    .callout {
+      border-left: 4px solid var(--accent-2);
+      background: rgba(34,197,94,0.08);
+      padding: 11px 14px;
+      border-radius: 0 8px 8px 0;
+      margin: 12px 0;
+      font-size: 0.92rem;
+    }
+    .warn {
+      border-left-color: var(--warn);
+      background: rgba(245,158,11,0.1);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .progress-bar {
+      height: 8px;
+      background: var(--panel-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-2);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    @media (max-width: 900px) {
+      body { grid-template-columns: 1fr; }
+      aside { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      main { padding: 18px 14px 60px; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <span>SQL 360°</span>
+      <span class="pill">Complete Guide</span>
+    </div>
+    <input class="search" id="navSearch" type="search" placeholder="Filter topics..." />
+    <div style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">
+      Checklist Progress: <strong id="progText">0 / 12</strong>
+      <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">Course Syllabus (Screenshots)</div>
+      <a class="nav-link" href="#first-sql">1. Write Your First SQL</a>
+      <a class="nav-link" href="#foundation">2. Complete SQL Foundation</a>
+      <a class="nav-link" href="#filtering">3. Data Filtering &amp; Conditions</a>
+      <a class="nav-link" href="#complex-filtering">4. Complex Filtering &amp; Top-N</a>
+      <a class="nav-link" href="#aggregation">5. Aggregation &amp; Clause Order</a>
+      <a class="nav-link" href="#multi-grouping">6. Multiple Grouping Columns</a>
+      <a class="nav-link" href="#conditional-agg">7. Conditional Aggregation</a>
+      <a class="nav-link" href="#transformations">8. Transformations &amp; CTEs</a>
+      <a class="nav-link" href="#combining-data">9. Combining Data (UNION &amp; JOIN)</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-title">360° Data Systems &amp; RA Exam</div>
+      <a class="nav-link" href="#rdbms-norm">10. RDBMS, Normalization &amp; Indexes</a>
+      <a class="nav-link" href="#tx-isolation">11. ACID, Consistency &amp; Isolation</a>
+      <a class="nav-link" href="#nosql-graph">12. NoSQL &amp; Graph SQL (Cypher/PGQ)</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="toolbar">
+      <div>
+        <h1>SQL 360° Interactive Learning File</h1>
+        <div style="color:var(--muted);font-size:0.9rem;">Covers all screenshot syllabus topics + RDBMS normalization, write-heavy indexing, RA SQL queries, isolation levels, NoSQL, and Graph SQL.</div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button id="themeToggle">Toggle Light/Dark</button>
+        <button onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </div>
+
+    <section id="first-sql" data-topic="1">
+      <h2>1. Write Your First SQL <label style="float:right;font-size:0.82rem;"><input type="checkbox" class="chk" data-k="1" /> Done</label></h2>
+      <p><strong>Subtopics:</strong> Setting Up, Select, Sorting, Limiting, Wrap Up.</p>
+      <pre>-- Select specific columns, sort deterministically, and limit rows
+SELECT device_id, recorded_at, temperature_c
+FROM telemetry_readings
+WHERE status = 'OK'
+ORDER BY recorded_at DESC, reading_id DESC
+LIMIT 50;</pre>
+      <div class="callout"><strong>Exam rule:</strong> Always include a tie-breaker column in <code>ORDER BY</code> when paginating with <code>LIMIT</code>/<code>OFFSET</code>.</div>
+    </section>
+
+    <section id="foundation" data-topic="2">
+      <h2>2. Complete Your SQL Foundation <label style="float:right;font-size:0.82rem;"><input type="checkbox" class="chk" data-k="2" /> Done</label></h2>
+      <p><strong>Subtopics:</strong> Setup, Distinct, Aliasing, SQL Flavor, Database Architecture, Summary.</p>
+      <ul>
+        <li><strong>DISTINCT:</strong> Deduplicates projected tuples; expensive on large sorts/hashes.</li>
+        <li><strong>Aliasing:</strong> <code>AS</code> renames columns/tables for clarity (note: column aliases cannot be referenced in <code>WHERE</code> in standard SQL).</li>
+        <li><strong>SQL Flavors:</strong> PostgreSQL (strong JSONB, windowing, CTEs), MySQL/InnoDB, SQLite, SQL Server, BigQuery/Snowflake.</li>
+        <li><strong>Architecture:</strong> Parser → Optimizer/Planner → Executor → Buffer Pool/Storage Engine + WAL.</li>
+      </ul>
+    </section>
+
+    <section id="filtering" data-topic="3">
+      <h2>3. Data Filtering &amp; Conditions <label style="float:right;font-size:0.82rem;"><input type="checkbox" class="chk" data-k="3" /> Done</label></h2>
+      <p><strong>Subtopics:</strong> Basic Filtering, How Filtering Works, String Matching, Missing Values, AND, OR, IN, Precedence &amp; Parentheses.</p>
+      <pre>SELECT experiment_id, device_id, notes
+FROM runs
+WHERE (status = 'FAILED' OR error_code IN ('E_TIMEOUT', 'E_CRC'))
+  AND notes ILIKE '%lidar%'
+  AND ended_at IS NOT NULL;</pre>
+      <div class="callout warn"><strong>Three-valued logic (NULL):</strong> <code>col = NULL</code> is <em>UNKNOWN</em>, not true. Always use <code>IS NULL</code> / <code>IS NOT NULL</code>.</div>
+    </section>
+
+    <section id="complex-filtering" data-topic="4">
+      <h2>4. Complex Filtering &amp; Top-N <label style="float:right;font-size:0.82rem;"><input type="checkbox" class="chk" data-k="4" /> Done</label></h2>
+      <p><strong>Subtopics:</strong> Opening, Top N Filtering, Filtering with Intermediate Columns, Result Verification, Direct Calculation, NOT Inversion.</p>
+      <pre>-- Top 3 highest-latency runs per device using windowing
+WITH ranked AS (
+  SELECT device_id, run_id, latency_ms,
+         ROW_NUMBER() OVER (PARTITION BY device_id ORDER BY latency_ms DESC) AS rn
+  FROM experiment_runs
+)
+SELECT device_id, run_id, latency_ms
+FROM ranked
+WHERE rn &lt;= 3;</pre>
+    </section>
+
+    <section id="aggregation" data-topic="5">
+      <h2>5. Aggregation &amp; SQL Clause Order <label style="float:right;font-size:0.82rem;"><input type="checkbox" class="chk" data-k="5" /> Done</label></h2>
+      <p><strong>Subtopics:</strong> Aggregation Design, Uniqueness, Aggregation Implementation, Grouping Considerations, SQL Clause Order.</p>
+      <p><strong>Logical Execution Order:</strong> <code>FROM/JOIN</code> → <code>WHERE</code> → <code>GROUP BY</code> → <code>HAVING</code> → <code>SELECT</code> → <code>DISTINCT</code> → <code>ORDER BY</code> → <code>LIMIT</code>.</p>
+      <pre>SELECT d.device_id, d.model, COUNT(m.id) AS sample_cnt, AVG(m.voltage) AS avg_v
+FROM devices d
+JOIN measurements m ON m.device_id = d.device_id
+WHERE m.recorded_at &gt;= NOW() - INTERVAL '24 hours'
+GROUP BY d.device_id, d.model
+HAVING COUNT(m.id) &gt;= 100;</pre>
+    </section>
+
+    <section id="multi-grouping" data-topic="6">
+      <h2>6. Multiple Grouping Columns <label style="float:right;font-size:0.82rem;"><input type="checkbox" class="chk" data-k="6" /> Done</label></h2>
+      <p><strong>Subtopics:</strong> Multi-Column Aggregation, Grouping Implementation &amp; Design Considerations, Multi-Column Sorting.</p>
+      <pre>SELECT experiment_id, sensor_type,
+       COUNT(*) AS readings,
+       MIN(value) AS min_val,
+       MAX(value) AS max_val
+FROM measurements
+GROUP BY experiment_id, sensor_type
+ORDER BY experiment_id ASC, readings DESC;</pre>
+    </section>
+
+    <section id="conditional-agg" data-topic="7">
+      <h2>7. Conditional Aggregation <label style="float:right;font-size:0.82rem;"><input type="checkbox" class="chk" data-k="7" /> Done</label></h2>
+      <p><strong>Subtopics:</strong> Pre-Aggregation Filtering (<code>WHERE</code>), Post-Aggregation Filtering (<code>HAVING</code>), Same vs. Different Column Pivoting.</p>
+      <pre>SELECT device_id,
+       COUNT(*) FILTER (WHERE quality = 'GOOD') AS good_cnt,
+       COUNT(*) FILTER (WHERE quality = 'BAD') AS bad_cnt,
+       AVG(value) FILTER (WHERE sensor_name = 'imu_temp') AS avg_imu_temp
+FROM measurements
+GROUP BY device_id;</pre>
+    </section>
+
+    <section id="transformations" data-topic="8">
+      <h2>8. Transformations, Percent of Total &amp; CTEs <label style="float:right;font-size:0.82rem;"><input type="checkbox" class="chk" data-k="8" /> Done</label></h2>
+      <p><strong>Subtopics:</strong> Complex Transformation, Calculating Percent of Total, Interpretation Considerations, Chaining CTEs.</p>
+      <pre>WITH device_totals AS (
+  SELECT device_id, SUM(bytes_ingested) AS total_bytes
+  FROM telemetry_batches
+  GROUP BY device_id
+),
+enriched AS (
+  SELECT device_id, total_bytes,
+         100.0 * total_bytes / NULLIF(SUM(total_bytes) OVER (), 0) AS pct_share
+  FROM device_totals
+)
+SELECT device_id, total_bytes, ROUND(pct_share, 2) AS pct_share
+FROM enriched
+ORDER BY pct_share DESC;</pre>
+    </section>
+
+    <section id="combining-data" data-topic="9">
+      <h2>9. Combining Data (UNION &amp; JOIN) <label style="float:right;font-size:0.82rem;"><input type="checkbox" class="chk" data-k="9" /> Done</label></h2>
+      <p><strong>Subtopics:</strong> Vertical stacking (<code>UNION</code> / <code>UNION ALL</code>), <code>LEFT JOIN</code>, <code>INNER JOIN</code>, Multi-Column Joins.</p>
+      <pre>-- Latest reading per device (RA exam classic)
+SELECT DISTINCT ON (device_id)
+       device_id, run_id, recorded_at, value
+FROM measurements
+ORDER BY device_id, recorded_at DESC;</pre>
+      <div class="callout"><strong>UNION vs UNION ALL:</strong> <code>UNION</code> deduplicates (slower); <code>UNION ALL</code> preserves all rows and duplicates.</div>
+    </section>
+
+    <section id="rdbms-norm" data-topic="10">
+      <h2>10. RDBMS, Normalization &amp; Write-Heavy Indexing <label style="float:right;font-size:0.82rem;"><input type="checkbox" class="chk" data-k="10" /> Done</label></h2>
+      <h3>Normalized RA Schema (3NF + Partitioning)</h3>
+      <pre>CREATE TABLE devices (
+  device_id UUID PRIMARY KEY,
+  serial_no TEXT UNIQUE NOT NULL,
+  model TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE TABLE experiments (
+  run_id UUID PRIMARY KEY,
+  device_id UUID NOT NULL REFERENCES devices(device_id),
+  started_at TIMESTAMPTZ NOT NULL,
+  ended_at TIMESTAMPTZ
+);
+CREATE TABLE measurements (
+  run_id UUID NOT NULL REFERENCES experiments(run_id),
+  device_id UUID NOT NULL REFERENCES devices(device_id),
+  recorded_at TIMESTAMPTZ NOT NULL,
+  metric_name TEXT NOT NULL,
+  metric_value DOUBLE PRECISION NOT NULL,
+  PRIMARY KEY (device_id, recorded_at, metric_name)
+) PARTITION BY RANGE (recorded_at);</pre>
+      <ul>
+        <li><strong>Indexing trade-offs on heavy writes:</strong> Every B-tree index adds WAL + page-split overhead on <code>INSERT</code>. Keep composite/BRIN indexes focused on actual query predicates, batch inserts, and use time-range partitioning + retention.</li>
+      </ul>
+    </section>
+
+    <section id="tx-isolation" data-topic="11">
+      <h2>11. ACID, Eventual Consistency &amp; Isolation Levels <label style="float:right;font-size:0.82rem;"><input type="checkbox" class="chk" data-k="11" /> Done</label></h2>
+      <table>
+        <thead>
+          <tr><th>Isolation Level</th><th>Dirty Read</th><th>Non-Repeatable Read</th><th>Phantom Read</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Read Uncommitted</td><td>Possible</td><td>Possible</td><td>Possible</td><td>Rarely used</td></tr>
+          <tr><td>Read Committed</td><td>Prevented</td><td>Possible</td><td>Possible</td><td>Default in PostgreSQL</td></tr>
+          <tr><td>Repeatable Read</td><td>Prevented</td><td>Prevented</td><td>Engine-dependent*</td><td>Snapshot / MVCC</td></tr>
+          <tr><td>Serializable</td><td>Prevented</td><td>Prevented</td><td>Prevented</td><td>SSI or 2PL; retry on serialization failure</td></tr>
+        </tbody>
+      </table>
+      <p><strong>ACID vs. Eventual Consistency:</strong> ACID prioritizes strict correctness per transaction (often single-region or consensus-backed). Eventual consistency trades immediate read-after-write guarantees across replicas for higher availability/partition tolerance (AP).</p>
+    </section>
+
+    <section id="nosql-graph" data-topic="12">
+      <h2>12. NoSQL &amp; Graph SQL (Cypher / ISO GQL / PGQ) <label style="float:right;font-size:0.82rem;"><input type="checkbox" class="chk" data-k="12" /> Done</label></h2>
+      <div class="grid-2">
+        <div>
+          <h3>NoSQL Families</h3>
+          <ul>
+            <li><strong>Document (MongoDB):</strong> Flexible JSON schemas; great for heterogeneous sensor manifests.</li>
+            <li><strong>Key-Value / Wide-Column:</strong> High-throughput lookups &amp; time-series buckets.</li>
+            <li><strong>Search / Columnar:</strong> Inverted indexes or analytical compression.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Graph Query (Cypher)</h3>
+          <pre>MATCH (d:Device)-[:PARTICIPATED_IN]-&gt;(r:Run)-[:PRODUCED]-&gt;(m:Metric)
+WHERE d.id = 'rover-01' AND m.anomaly = true
+RETURN r.id, count(m) AS anomalies
+ORDER BY anomalies DESC;</pre>
+        </div>
+      </div>
+      <p><strong>SQL/PGQ (Property Graph Queries in SQL:2023):</strong> Layers <code>MATCH</code> graph pattern syntax directly on top of relational tables without duplicating the source database.</p>
+    </section>
+  </main>
+
+  <script>
+    const KEY = "sql_360_done_v1";
+    const chks = [...document.querySelectorAll(".chk")];
+    let done = JSON.parse(localStorage.getItem(KEY) || "[]");
+    function renderProg() {
+      chks.forEach(c => { c.checked = done.includes(c.dataset.k); });
+      document.getElementById("progText").textContent = `${done.length} / ${chks.length}`;
+      document.getElementById("progFill").style.width = `${(done.length / chks.length) * 100}%`;
+      localStorage.setItem(KEY, JSON.stringify(done));
+    }
+    chks.forEach(c => c.addEventListener("change", () => {
+      const k = c.dataset.k;
+      done = c.checked ? [...new Set([...done, k])] : done.filter(x => x !== k);
+      renderProg();
+    }));
+    renderProg();
+
+    document.getElementById("themeToggle").onclick = () => {
+      const h = document.documentElement;
+      h.dataset.theme = h.dataset.theme === "dark" ? "light" : "dark";
+    };
+
+    const navLinks = [...document.querySelectorAll(".nav-link")];
+    document.getElementById("navSearch").addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      navLinks.forEach(a => { a.style.display = a.textContent.toLowerCase().includes(q) ? "block" : "none"; });
+    });
+
+    document.querySelectorAll("pre").forEach(pre => {
+      const btn = document.createElement("button");
+      btn.className = "copy-btn";
+      btn.textContent = "Copy";
+      btn.onclick = () => navigator.clipboard?.writeText(pre.innerText.replace(/^Copy\s*/i, ""));
+      pre.appendChild(btn);
+    });
+  </script>
+</body>
+</html>

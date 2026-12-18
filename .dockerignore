@@ -1,0 +1,10 @@
+.git
+.gitignore
+.DS_Store
+*.md
+*.test
+*.out
+coverage*
+profile.cov
+go.work
+go.work.sum

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java, Python &amp; Data Structures 360° — Interactive E-Book</title>
+  <style>
+    :root {
+      --bg: #e9e4db;
+      --surface: #fbf9f5;
+      --surface-2: #f1ede4;
+      --ink: #1b1a18;
+      --muted: #5c5852;
+      --border: #d6cfc2;
+      --accent: #1d4ed8;
+      --accent-soft: rgba(29, 78, 216, 0.11);
+      --code-bg: #141821;
+      --code-ink: #e5ecf5;
+      --shadow: 0 22px 54px rgba(20, 16, 12, 0.14);
+      --font-size: 16px;
+    }
+    html[data-theme="dark"] {
+      --bg: #0c1017;
+      --surface: #141a24;
+      --surface-2: #1c2432;
+      --ink: #e6ebf2;
+      --muted: #98a3b8;
+      --border: #2a3446;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --code-bg: #090d13;
+      --code-ink: #dce6f5;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg); color: var(--ink);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 54px;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px; gap: 10px; z-index: 40;
+    }
+    .row { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      background: var(--surface-2); color: var(--ink); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .search {
+      background: var(--surface-2); color: var(--ink); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 0.84rem; width: 185px;
+    }
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.38); z-index: 55;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .backdrop.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 335px; max-width: 90vw;
+      background: var(--surface); border-right: 1px solid var(--border); z-index: 60;
+      transform: translateX(-100%); transition: transform 0.24s ease;
+      display: flex; flex-direction: column; box-shadow: var(--shadow);
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head {
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .drawer-body { padding: 12px; overflow-y: auto; flex: 1; }
+    .group-btn {
+      width: 100%; text-align: left; background: var(--surface-2); color: var(--ink);
+      border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px;
+      font-weight: 700; font-size: 0.92rem; margin-top: 8px; cursor: pointer;
+      display: flex; justify-content: space-between;
+    }
+    .submenu { display: flex; flex-direction: column; gap: 3px; padding: 5px 0 4px 8px; }
+    .submenu.collapsed { display: none; }
+    .toc-btn {
+      background: transparent; border: 1px solid transparent; color: var(--ink);
+      text-align: left; padding: 6px 9px; border-radius: 7px; font-size: 0.84rem;
+      cursor: pointer; display: flex; justify-content: space-between; gap: 6px;
+    }
+    .toc-btn:hover { background: var(--surface-2); }
+    .toc-btn.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 700; }
+    .pg-tag { color: var(--muted); font-size: 0.75rem; font-family: ui-monospace, monospace; }
+
+    .stage {
+      padding: 70px 16px 68px; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .book {
+      width: 100%; max-width: 1180px; min-height: 74vh;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      box-shadow: var(--shadow); display: grid; grid-template-columns: 1fr 1px 1fr; overflow: hidden;
+    }
+    .spine { background: linear-gradient(90deg, rgba(0,0,0,0.08), rgba(0,0,0,0.24), rgba(0,0,0,0.08)); }
+    .page {
+      padding: 30px 34px; overflow-y: auto; max-height: 78vh;
+      font-family: Georgia, "Times New Roman", serif; font-size: var(--font-size); line-height: 1.68;
+    }
+    .page.empty { display: flex; align-items: center; justify-content: center; color: var(--muted); font-style: italic; }
+    .kicker { font-family: system-ui, sans-serif; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--accent); font-weight: 800; margin-bottom: 6px; }
+    h2 { margin: 0 0 10px; font-size: 1.38rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    h3 { font-family: system-ui, sans-serif; margin: 14px 0 6px; font-size: 0.98rem; }
+    pre {
+      background: var(--code-bg); color: var(--code-ink); padding: 12px 14px;
+      border-radius: 10px; overflow-x: auto; font-size: 0.81rem; line-height: 1.48;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .callout {
+      background: var(--surface-2); border-left: 4px solid var(--accent);
+      padding: 10px 13px; border-radius: 0 8px 8px 0; margin: 12px 0;
+      font-family: system-ui, sans-serif; font-size: 0.88rem;
+    }
+    .complexity {
+      display: inline-block; font-family: ui-monospace, monospace; font-size: 0.78rem;
+      background: var(--accent-soft); color: var(--accent); padding: 2px 8px; border-radius: 6px; margin-bottom: 8px;
+    }
+    .footer {
+      margin-top: 20px; padding-top: 8px; border-top: 1px dashed var(--border);
+      display: flex; justify-content: space-between; font-family: system-ui, sans-serif;
+      font-size: 0.78rem; color: var(--muted);
+    }
+    .bottombar {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 54px;
+      background: var(--surface); border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 16px; gap: 12px; z-index: 40;
+    }
+    .progress { flex: 1; max-width: 520px; display: flex; align-items: center; gap: 10px; font-size: 0.82rem; color: var(--muted); }
+    .track { flex: 1; height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; cursor: pointer; }
+    .fill { height: 100%; background: var(--accent); width: 0%; }
+    .hits {
+      position: fixed; top: 60px; right: 16px; width: 350px; max-width: calc(100vw - 32px);
+      max-height: 58vh; overflow-y: auto; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; box-shadow: var(--shadow); padding: 8px; display: none; z-index: 65;
+    }
+    .hits.open { display: block; }
+    .hit { padding: 8px 10px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 0.84rem; }
+    .hit:hover { background: var(--surface-2); }
+    @media (max-width: 880px) {
+      .book { grid-template-columns: 1fr; }
+      .spine { display: none; }
+      .page { max-height: 75vh; padding: 22px 18px; }
+      .search { width: 110px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="row">
+      <button class="btn" id="menuBtn" aria-label="Open navigation drawer">☰ Menu</button>
+      <strong>Java • Python • Data Structures 360°</strong>
+    </div>
+    <div class="row">
+      <input class="search" id="search" type="search" placeholder="Search book..." />
+      <button class="btn" id="fontDec" title="Decrease font size">A-</button>
+      <button class="btn" id="fontInc" title="Increase font size">A+</button>
+      <button class="btn" id="themeBtn" title="Toggle Dark/Paper theme">Theme: Paper</button>
+    </div>
+  </header>
+
+  <div class="backdrop" id="backdrop"></div>
+  <aside class="drawer" id="drawer" aria-label="Book Chapters Drawer">
+    <div class="drawer-head">
+      <strong>Book Navigation</strong>
+      <button class="btn" id="closeDrawer">✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <div class="hits" id="hits"></div>
+
+  <main class="stage">
+    <section class="book" aria-live="polite">
+      <article class="page" id="leftPage"></article>
+      <div class="spine"></div>
+      <article class="page" id="rightPage"></article>
+    </section>
+  </main>
+
+  <footer class="bottombar">
+    <button class="btn" id="prevBtn">← Prev</button>
+    <div class="progress">
+      <span id="counter">1–2 / 24</span>
+      <div class="track" id="track"><div class="fill" id="fill"></div></div>
+      <span id="pct">0%</span>
+    </div>
+    <button class="btn" id="nextBtn">Next →</button>
+  </footer>
+
+  <script>
+    const CHAPTERS = [
+      {
+        group: "Java",
+        items: [
+          {
+            title: "1. Syntax",
+            html: `<h2>1. Java Syntax</h2>
+              <p>Strongly typed, compiled to JVM bytecode. Statements end with semicolons; identifiers are case-sensitive; constants use <code>final</code>.</p>
+              <pre>public class TelemetryMain {
+  public static void main(String[] args) {
+    final int maxRetries = 3;
+    String roverId = "rover-01";
+    System.out.printf("%s retries=%d%n", roverId, maxRetries);
+  }
+}</pre>
+              <div class="callout"><strong>Exam Trap:</strong> Use <code>equals()</code>/<code>Objects.equals()</code> for value equality; <code>==</code> checks primitives or object reference identity.</div>`
+          },
+          {
+            title: "2. Condition",
+            html: `<h2>2. Java Conditions</h2>
+              <p>Supports <code>if / else if / else</code>, ternary expressions, and switch expressions with exhaustive branches.</p>
+              <pre>String sink = switch (protocol) {
+  case "MQTT" -> "broker-sink";
+  case "REST" -> "poller-sink";
+  default -> throw new IllegalArgumentException("Unknown: " + protocol);
+};</pre>`
+          },
+          {
+            title: "3. Loop",
+            html: `<h2>3. Java Loops</h2>
+              <p>Includes indexed <code>for</code>, enhanced <code>for-each</code>, <code>while</code>, <code>do-while</code>, <code>break</code>, <code>continue</code>, and labeled loops.</p>
+              <pre>for (int i = 0; i &lt; samples.length; i++) { /* index access */ }
+for (double v : window) { /* read-only traversal */ }
+while (running) { pollNext(); }</pre>`
+          },
+          {
+            title: "4. Method",
+            html: `<h2>4. Java Methods</h2>
+              <p>Java is strictly pass-by-value (object references are passed by value). Supports overloading, varargs, and generic bounds.</p>
+              <pre>public static &lt;T extends Comparable&lt;T&gt;&gt; T clamp(T val, T min, T max) {
+  if (val.compareTo(min) &lt; 0) return min;
+  if (val.compareTo(max) &gt; 0) return max;
+  return val;
+}</pre>`
+          },
+          {
+            title: "5. Structure",
+            html: `<h2>5. Java Structure</h2>
+              <p>Organized via packages, modules, classes, interfaces, <code>record</code> DTOs, and explicit exception boundaries.</p>
+              <pre>package org.riot.telemetry;
+public record TelemetryPacket(String deviceId, long tsMs, double value) {
+  public TelemetryPacket {
+    if (deviceId == null || deviceId.isBlank()) {
+      throw new IllegalArgumentException("deviceId required");
+    }
+  }
+}</pre>`
+          }
+        ]
+      },
+      {
+        group: "Python",
+        items: [
+          {
+            title: "1. Data Types",
+            html: `<h2>1. Python Data Types</h2>
+              <p><strong>Immutable:</strong> <code>int</code>, <code>float</code>, <code>str</code>, <code>tuple</code>, <code>frozenset</code>, <code>bytes</code>. <strong>Mutable:</strong> <code>list</code>, <code>dict</code>, <code>set</code>.</p>
+              <pre>import copy
+orig = [[1, 2], [3, 4]]
+shallow = orig.copy()        # shares inner lists
+deep = copy.deepcopy(orig)   # independent clone</pre>
+              <div class="callout"><strong>Mutability Pitfall:</strong> Never use <code>def append_sample(x, buf=[])</code>; default mutable arguments persist across calls.</div>`
+          },
+          {
+            title: "2. Condition",
+            html: `<h2>2. Python Conditions</h2>
+              <p>Indentation-scoped <code>if / elif / else</code>, assignment expressions (<code>:=</code>), and structural pattern matching (<code>match / case</code>).</p>
+              <pre>if (count := len(batch)) &gt; 0:
+    ingest(batch, count)
+
+match packet:
+    case {"type": "heartbeat", "seq": seq}: ack(seq)
+    case {"type": "error", "code": code}: alert(code)</pre>`
+          },
+          {
+            title: "3. All Loops",
+            html: `<h2>3. Python Loops (All Forms)</h2>
+              <ul>
+                <li><code>for</code> over iterables/generators (<code>enumerate</code>, <code>zip</code>)</li>
+                <li><code>while</code> condition loops</li>
+                <li><code>for/while ... else</code> (executes only if loop did not <code>break</code>)</li>
+                <li>List/dict/set comprehensions &amp; generator expressions</li>
+              </ul>
+              <pre>def read_chunks(stream):
+    for seq, ts in enumerate(stream):
+        if ts &lt; 0:
+            break
+        yield (seq, ts)
+    else:
+        log_clean_eof()</pre>
+              <div class="callout"><strong>Generator Exhaustion:</strong> Iterating a generator once drains it; convert to a tuple/list if you need multiple passes.</div>`
+          },
+          {
+            title: "4. Method",
+            html: `<h2>4. Python Methods &amp; Functions</h2>
+              <p>Instance methods (<code>self</code>), factory class methods (<code>@classmethod</code>), stateless utilities (<code>@staticmethod</code>), and <code>yield</code> generators.</p>
+              <pre>class CollectorConfig:
+    def __init__(self, endpoint: str, timeout_s: float = 2.0):
+        self.endpoint, self.timeout_s = endpoint, timeout_s
+
+    @classmethod
+    def from_env(cls, env: dict[str, str]) -&gt; "CollectorConfig":
+        return cls(env["ENDPOINT"], float(env.get("TIMEOUT_S", "2.0")))</pre>`
+          },
+          {
+            title: "5. Class",
+            html: `<h2>5. Python Classes</h2>
+              <p>Combine <code>@dataclass(frozen=True)</code>, <code>__slots__</code>, <code>@property</code> invariants, and structural <code>Protocol</code> interfaces.</p>
+              <pre>from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Sample:
+    device_id: str
+    ts_ms: int
+    value: float</pre>`
+          }
+        ]
+      },
+      {
+        group: "Data Structure",
+        items: [
+          {
+            title: "1. Array",
+            html: `<h2>1. Array</h2>
+              <div class="complexity">Access O(1) • Search O(n) • Insert/Delete O(n) • Space O(n)</div>
+              <p>Contiguous memory with strong CPU cache locality. Ideal for fixed-stride sensor frames and SIMD/NumPy buffers.</p>`
+          },
+          {
+            title: "2. String",
+            html: `<h2>2. String</h2>
+              <div class="complexity">Index O(1) • Concat O(n) • Space O(n)</div>
+              <p>Immutable in both Java and Python. Use <code>StringBuilder</code> (Java) or <code>"".join()</code> (Python) instead of repeated <code>+</code> inside loops.</p>`
+          },
+          {
+            title: "3. List",
+            html: `<h2>3. List</h2>
+              <div class="complexity">Append O(1)* • Pop(0) O(n) • Space O(n)</div>
+              <p>Ordered sequence ADT. Python <code>list</code> is a dynamic array; use <code>collections.deque</code> for $O(1)$ head/tail operations.</p>`
+          },
+          {
+            title: "4. ArrayList",
+            html: `<h2>4. ArrayList</h2>
+              <div class="complexity">Get/Set O(1) • Add O(1)* • Shift O(n)</div>
+              <p>Resizable Java array. Pre-size with <code>new ArrayList&lt;&gt;(expected)</code> to avoid repeated array-copy reallocations.</p>`
+          },
+          {
+            title: "5. Linked List",
+            html: `<h2>5. Linked List</h2>
+              <div class="complexity">Splice O(1) w/ node ref • Lookup O(n) • Extra pointer overhead</div>
+              <p>Non-contiguous nodes linked by pointers. Poor cache locality compared to arrays/ring buffers.</p>`
+          },
+          {
+            title: "6. Stack",
+            html: `<h2>6. Stack (LIFO)</h2>
+              <div class="complexity">Push/Pop/Peek O(1) • Space O(n)</div>
+              <p>DFS traversal, expression parsing, undo histories. Prefer <code>ArrayDeque</code> in Java over legacy <code>Stack</code>.</p>`
+          },
+          {
+            title: "7. Queue",
+            html: `<h2>7. Queue (FIFO)</h2>
+              <div class="complexity">Enqueue/Dequeue O(1) • Space O(n)</div>
+              <p>BFS, task dispatch, bounded producer-consumer ingestion (<code>ArrayBlockingQueue</code> in Java, <code>deque(maxlen=...)</code> in Python).</p>`
+          },
+          {
+            title: "8. Tree",
+            html: `<h2>8. Tree</h2>
+              <div class="complexity">Balanced Search/Insert/Delete O(log n) • Space O(n)</div>
+              <p>Hierarchical structures: BST, AVL/Red-Black trees, B-trees (indexes), and segment trees for range queries.</p>`
+          },
+          {
+            title: "9. Map",
+            html: `<h2>9. Map</h2>
+              <div class="complexity">HashMap O(1)* • TreeMap O(log n)</div>
+              <p>Key-value dictionary ADT. Use ordered maps when range scans or sorted keys are required.</p>`
+          },
+          {
+            title: "10. HashMap",
+            html: `<h2>10. HashMap</h2>
+              <div class="complexity">Get/Put/Remove O(1) avg • O(n) worst</div>
+              <p>Buckets keyed by <code>hashCode</code> + <code>equals</code>. Always keep keys immutable so bucket membership cannot drift.</p>`
+          },
+          {
+            title: "11. Collection Framework",
+            html: `<h2>11. Java Collection Framework</h2>
+              <p><code>Collection</code> → <code>List</code>, <code>Set</code>, <code>Queue</code>; <code>Map</code> is a parallel hierarchy. Know fail-fast iterators vs. <code>ConcurrentHashMap</code> / <code>CopyOnWriteArrayList</code>.</p>`
+          },
+          {
+            title: "12. Heaps, Ring Buffers, Graphs, DSU & Tries",
+            html: `<h2>12. Streaming &amp; Advanced Structures</h2>
+              <div class="complexity">Min-Heap O(log n) • Ring Buffer O(1) • DSU α(n) • Trie O(L)</div>
+              <ul>
+                <li><strong>Min-Heap / PriorityQueue:</strong> Watermark reordering, top-K metrics, Dijkstra.</li>
+                <li><strong>Ring Buffer:</strong> Fixed-memory sliding window with deterministic overwrite.</li>
+                <li><strong>Graphs &amp; DSU:</strong> Adjacency lists, TopoSort, connected components.</li>
+                <li><strong>Tries:</strong> Prefix routing for MQTT topic hierarchies.</li>
+              </ul>
+              <pre>from collections import deque
+
+class SlidingWindowAvg:
+    def __init__(self, k: int):
+        self.k, self.q, self.total = k, deque(), 0.0
+    def add(self, val: float) -&gt; float:
+        if len(self.q) == self.k:
+            self.total -= self.q.popleft()
+        self.q.append(val)
+        self.total += val
+        return self.total / len(self.q)  # Time O(1), Space O(k)
+
+def count_out_of_order(timestamps: list[int]) -&gt; int:
+    max_ts, late = float("-inf"), 0
+    for ts in timestamps:
+        if ts &lt; max_ts: late += 1
+        else: max_ts = ts
+    return late  # Time O(n), Space O(1)</pre>
+              <pre>// Java: Out-of-order telemetry detector
+static int countOutOfOrder(long[] ts) {
+  long maxTs = Long.MIN_VALUE;
+  int late = 0;
+  for (long t : ts) {
+    if (t &lt; maxTs) late++;
+    else maxTs = t;
+  }
+  return late;
+}</pre>`
+          }
+        ]
+      }
+    ];
+
+    const PAGES = CHAPTERS.flatMap(g => g.items.map(it => ({ ...it, group: g.group })));
+    window.JAVA_PYTHON_DS_PAGES = PAGES;
+    let spread = 0, fontSize = 16, dark = false;
+    const collapsed = new Set();
+
+    const drawer = document.getElementById("drawer");
+    const backdrop = document.getElementById("backdrop");
+    const drawerBody = document.getElementById("drawerBody");
+    const hits = document.getElementById("hits");
+
+    function buildDrawer() {
+      drawerBody.innerHTML = "";
+      let offset = 0;
+      CHAPTERS.forEach(grp => {
+        const isCollapsed = collapsed.has(grp.group);
+        const gBtn = document.createElement("button");
+        gBtn.className = "group-btn";
+        gBtn.innerHTML = `<span>${grp.group}</span><span>${isCollapsed ? "▸" : "▾"}</span>`;
+        const sub = document.createElement("div");
+        sub.className = "submenu" + (isCollapsed ? " collapsed" : "");
+        gBtn.onclick = () => {
+          if (collapsed.has(grp.group)) collapsed.delete(grp.group);
+          else collapsed.add(grp.group);
+          buildDrawer();
+        };
+
+        grp.items.forEach(item => {
+          const idx = offset++;
+          const btn = document.createElement("button");
+          btn.className = "toc-btn" + (idx === spread || idx === spread + 1 ? " active" : "");
+          btn.innerHTML = `<span>${item.title}</span><span class="pg-tag">p.${idx + 1}</span>`;
+          btn.onclick = () => {
+            spread = idx - (idx % 2);
+            drawer.classList.remove("open");
+            backdrop.classList.remove("open");
+            render();
+          };
+          sub.appendChild(btn);
+        });
+        drawerBody.appendChild(gBtn);
+        drawerBody.appendChild(sub);
+      });
+    }
+
+    function renderPage(el, p, num) {
+      if (!p) { el.className = "page empty"; el.innerHTML = "End of Book"; return; }
+      el.className = "page";
+      el.innerHTML = `<div class="kicker">${p.group}</div>${p.html}<div class="footer"><span>${p.group} • ${p.title}</span><span>Page ${num}</span></div>`;
+    }
+
+    function render() {
+      const maxS = PAGES.length % 2 === 0 ? PAGES.length - 2 : PAGES.length - 1;
+      spread = Math.max(0, Math.min(spread - (spread % 2), maxS));
+      document.documentElement.style.setProperty("--font-size", fontSize + "px");
+      renderPage(document.getElementById("leftPage"), PAGES[spread], spread + 1);
+      renderPage(document.getElementById("rightPage"), PAGES[spread + 1], spread + 2);
+      document.getElementById("prevBtn").disabled = spread <= 0;
+      document.getElementById("nextBtn").disabled = spread + 1 >= PAGES.length - 1;
+      const end = Math.min(spread + 2, PAGES.length);
+      document.getElementById("counter").textContent = `${spread + 1}–${end} / ${PAGES.length}`;
+      const pct = Math.round((end / PAGES.length) * 100);
+      document.getElementById("fill").style.width = pct + "%";
+      document.getElementById("pct").textContent = pct + "%";
+      buildDrawer();
+    }
+
+    document.getElementById("menuBtn").onclick = () => { drawer.classList.add("open"); backdrop.classList.add("open"); };
+    document.getElementById("closeDrawer").onclick = backdrop.onclick = () => { drawer.classList.remove("open"); backdrop.classList.remove("open"); };
+    document.getElementById("prevBtn").onclick = () => { spread -= 2; render(); };
+    document.getElementById("nextBtn").onclick = () => { spread += 2; render(); };
+    document.getElementById("fontInc").onclick = () => { fontSize = Math.min(22, fontSize + 1); render(); };
+    document.getElementById("fontDec").onclick = () => { fontSize = Math.max(13, fontSize - 1); render(); };
+    document.getElementById("themeBtn").onclick = () => {
+      dark = !dark;
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "paper");
+      document.getElementById("themeBtn").textContent = dark ? "Theme: Dark" : "Theme: Paper";
+    };
+
+    const search = document.getElementById("search");
+    search.addEventListener("input", () => {
+      const q = search.value.trim().toLowerCase();
+      if (!q) { hits.classList.remove("open"); return; }
+      const matches = PAGES.map((p, i) => ({ p, i })).filter(({ p }) =>
+        (p.group + " " + p.title + " " + p.html).toLowerCase().includes(q)
+      );
+      hits.innerHTML = matches.length
+        ? matches.map(({ p, i }) => `<div class="hit" data-i="${i}"><strong>${p.group}:</strong> ${p.title} (p.${i + 1})</div>`).join("")
+        : `<div class="hit">No matches.</div>`;
+      hits.classList.add("open");
+      hits.querySelectorAll(".hit[data-i]").forEach(el => {
+        el.onclick = () => { spread = Number(el.dataset.i); hits.classList.remove("open"); render(); };
+      });
+    });
+
+    document.addEventListener("keydown", e => {
+      if (document.activeElement === search) return;
+      if (e.key === "ArrowRight") { spread += 2; render(); }
+      if (e.key === "ArrowLeft") { spread -= 2; render(); }
+      if (e.key === "Escape") { drawer.classList.remove("open"); backdrop.classList.remove("open"); hits.classList.remove("open"); }
+    });
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OOP 360° — Complete E-Book</title>
+  <style>
+    :root {
+      --bg: #ece7df;
+      --surface: #fbf9f5;
+      --surface-2: #f2eee6;
+      --ink: #1e1d1b;
+      --muted: #5f5b54;
+      --border: #d8d1c5;
+      --accent: #1d4ed8;
+      --accent-soft: rgba(29, 78, 216, 0.1);
+      --code-bg: #171923;
+      --code-ink: #e2e8f0;
+      --shadow: 0 20px 50px rgba(24, 20, 15, 0.14);
+      --font-size: 16.5px;
+      --font-serif: "Georgia", "Times New Roman", serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    html[data-theme="sepia"] {
+      --bg: #dfd3be;
+      --surface: #f5ebd6;
+      --surface-2: #eadcc0;
+      --ink: #2b2115;
+      --muted: #6c5a44;
+      --border: #cbb796;
+      --accent: #9a3412;
+      --accent-soft: rgba(154, 52, 18, 0.12);
+      --code-bg: #261d14;
+      --code-ink: #f3e8d2;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0f1218;
+      --surface: #171c26;
+      --surface-2: #1f2633;
+      --ink: #e5e9f0;
+      --muted: #9aa4b8;
+      --border: #2c3547;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --code-bg: #0b0e14;
+      --code-ink: #dce4f2;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* Top Reader Bar */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 56px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 14px;
+      z-index: 40;
+    }
+    .topbar-left, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .book-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    button.btn {
+      background: var(--surface-2);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+    button.btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    button.btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    button.btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .search-input {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      width: 170px;
+    }
+
+    /* Hidden Left Drawer */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.35);
+      z-index: 55;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .drawer {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: 310px;
+      max-width: 88vw;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      z-index: 60;
+      transform: translateX(-100%);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+    }
+    .drawer.open { transform: translateX(0); }
+
+    .drawer-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-body {
+      padding: 12px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .menu-group-btn {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .menu-topic + .menu-topic { margin-top: 10px; }
+    .submenu {
+      margin-top: 6px;
+      padding-left: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .submenu.collapsed { display: none; }
+    .toc-item {
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.87rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .toc-item:hover { background: var(--surface-2); }
+    .toc-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .toc-pg {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+
+    .bookmarks-box {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .bookmarks-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .bookmark-rail {
+      position: fixed;
+      top: 72px;
+      right: 12px;
+      bottom: 68px;
+      width: 220px;
+      padding: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      z-index: 35;
+      overflow-y: auto;
+    }
+    .bookmark-rail[hidden] { display: none; }
+    .bookmark-rail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .bookmark-rail-toggle { display: none !important; }
+    .view-mode-controls .btn { white-space: nowrap; }
+    .bookmark-rail-list { display: grid; gap: 8px; }
+    .bookmark-card {
+      padding: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+    .bookmark-card-title {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--ink);
+      text-align: left;
+      font-size: 0.82rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .bookmark-card-title:hover { color: var(--accent); }
+    .bookmark-card-meta { color: var(--muted); font-size: 0.72rem; margin-top: 3px; }
+    .bookmark-remove {
+      width: 100%;
+      margin-top: 7px;
+      justify-content: center;
+      font-size: 0.75rem !important;
+    }
+
+    /* Main Stage */
+    .stage {
+      padding-top: 72px;
+      padding-bottom: 72px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    body.has-bookmarks .stage { padding-right: 240px; }
+
+    .book {
+      width: 100%;
+      max-width: 1120px;
+      min-height: 72vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr;
+      overflow: hidden;
+      position: relative;
+    }
+    .spine {
+      background: linear-gradient(90deg, rgba(0,0,0,0.08), rgba(0,0,0,0.22), rgba(0,0,0,0.08));
+    }
+
+    .page {
+      padding: 34px 38px;
+      overflow-y: auto;
+      max-height: 76vh;
+      min-width: 0;
+      font-family: var(--font-serif);
+      font-size: var(--font-size);
+      line-height: 1.72;
+    }
+    .book.single-page { grid-template-columns: minmax(0, 1fr); max-width: 820px; }
+    .book.single-page .spine,
+    .book.single-page #rightPage { display: none; }
+    .page-bookmark {
+      float: right;
+      margin: 0 0 8px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+    }
+    .page table { display: block; max-width: 100%; overflow-x: auto; }
+    .page .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+      gap: 14px;
+    }
+    .page .grid-2 > * { min-width: 0; }
+    .page .sql-topic { margin: 0; padding: 0; border: 0; background: none; }
+    .page .sql-topic h2 { display: flow-root; }
+    .page .sql-topic label { font: 0.78rem var(--font-sans); white-space: nowrap; }
+    .page .sql-topic input { accent-color: var(--accent); }
+    .page .callout.warn { border-left-color: #d97706; }
+    .page pre { position: relative; }
+    .page .page-copy {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      padding: 3px 7px;
+      font: 0.7rem var(--font-sans);
+    }
+    .page.empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .page-kicker {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .page h1 {
+      font-size: 1.95rem;
+      line-height: 1.2;
+      margin: 0 0 12px;
+    }
+    .page h2 {
+      font-size: 1.35rem;
+      line-height: 1.3;
+      margin: 0 0 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .page h3 {
+      font-family: var(--font-sans);
+      font-size: 1rem;
+      margin: 18px 0 6px;
+    }
+    .page p { margin: 0 0 12px; }
+    .page ul, .page ol { margin: 0 0 14px; padding-left: 22px; }
+    .page li { margin-bottom: 6px; }
+
+    .callout {
+      background: var(--surface-2);
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      margin: 14px 0;
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+    }
+
+    pre {
+      background: var(--code-bg);
+      color: var(--code-ink);
+      padding: 12px 14px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin: 12px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      margin: 12px 0;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      text-align: left;
+    }
+    th { background: var(--surface-2); font-weight: 700; }
+
+    .page-footer {
+      margin-top: 24px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Bottom Reader Bar */
+    .bottombar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 54px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 14px;
+      z-index: 40;
+    }
+    .progress-wrap {
+      flex: 1;
+      max-width: 520px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .progress-track {
+      flex: 1;
+      height: 7px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    .search-results {
+      position: fixed;
+      top: 62px;
+      right: 16px;
+      width: 340px;
+      max-width: calc(100vw - 32px);
+      max-height: 60vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 10px;
+      z-index: 65;
+      display: none;
+    }
+    .search-results.open { display: block; }
+    .search-hit {
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+    .search-hit:last-child { border-bottom: none; }
+    .search-hit:hover { background: var(--surface-2); }
+
+    @media (max-width: 860px) {
+      .book {
+        grid-template-columns: 1fr;
+        min-height: 74vh;
+      }
+      .spine { display: none; }
+      .page { padding: 24px 20px; max-height: 74vh; }
+      .search-input { width: 115px; }
+      .topbar-left { min-width: 0; }
+      .topbar-right { min-width: 0; flex-wrap: nowrap; overflow-x: auto; }
+      .topbar-right > * { flex: 0 0 auto; }
+      .view-mode-controls { display: flex; flex-wrap: nowrap; }
+      .book:not(.single-page) { overflow: visible; min-height: 0; }
+      .book:not(.single-page) .page { border-bottom: 1px solid var(--border); }
+      .bookmark-rail {
+        top: 66px;
+        bottom: 62px;
+        width: 210px;
+        max-height: none;
+      }
+      .bookmark-rail-toggle { display: inline-flex !important; }
+      .bookmark-rail.collapsed {
+        top: 66px;
+        bottom: auto;
+        width: 150px;
+        max-height: 44px;
+        overflow: hidden;
+      }
+      .book.single-page { max-width: 100%; }
+      .stage { padding-right: 16px; }
+    }
+    @media (max-width: 680px) {
+      .topbar { gap: 6px; padding: 0 8px; }
+      .topbar-left, .topbar-right { gap: 5px; }
+      .topbar-left .badge { display: none; }
+      .topbar-right { overflow-x: auto; }
+      .topbar-right .btn { flex: 0 0 auto; padding: 5px 7px; font-size: 0.75rem; }
+      .search-input { width: 110px; }
+      .view-mode-controls { display: flex; }
+      body.has-bookmarks .stage { padding-right: 16px; }
+    }
+    @media print {
+      .topbar, .bottombar, .drawer, .backdrop, .search-results { display: none !important; }
+      .stage { padding: 0; }
+      .book { display: block; box-shadow: none; border: none; }
+      .page { max-height: none; overflow: visible; page-break-after: always; }
+      .bookmark-rail, .page-bookmark, .view-mode-controls { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="btn" id="menuToggle" aria-label="Toggle book menu">☰ Menu</button>
+      <span class="book-title">OOP 360° E-Book</span>
+      <span class="badge">IUB RIoT RA Edition</span>
+    </div>
+    <div class="topbar-right">
+      <input class="search-input" id="searchInput" type="search" placeholder="Search book..." />
+      <button class="btn" id="fontDec" title="Decrease font size">A-</button>
+      <button class="btn" id="fontInc" title="Increase font size">A+</button>
+      <div class="view-mode-controls" role="group" aria-label="Page layout">
+        <button class="btn" id="singlePageBtn" aria-pressed="false">Single page</button>
+        <button class="btn" id="spreadBtn" aria-pressed="true">Two pages</button>
+      </div>
+      <button class="btn" id="themeBtn" title="Cycle reading theme">Theme: Paper</button>
+      <button class="btn" id="bookmarkBtn" title="Bookmark current page">☆ Bookmark page</button>
+      <button class="btn" id="fullscreenBtn" title="Toggle fullscreen">⛶</button>
+    </div>
+  </header>
+
+  <div class="backdrop" id="backdrop"></div>
+
+  <aside class="drawer" id="drawer" aria-label="Book Navigation Drawer">
+    <div class="drawer-header">
+      <strong>Book Navigation</strong>
+      <button class="btn" id="drawerClose">✕</button>
+    </div>
+    <div class="drawer-body">
+      <button class="menu-group-btn" id="oopMenuBtn" aria-expanded="true">
+        <span>1. OOP</span>
+        <span id="oopArrow">▾</span>
+      </button>
+      <div class="submenu" id="oopSubmenu"></div>
+      <div class="menu-topic">
+        <button class="menu-group-btn" id="sqlMenuBtn" aria-expanded="true">
+          <span>2. SQL</span>
+          <span id="sqlArrow">▾</span>
+        </button>
+        <div class="submenu" id="sqlSubmenu"></div>
+      </div>
+      <div class="menu-topic">
+        <button class="menu-group-btn" id="javaMenuBtn" aria-expanded="true">
+          <span>3. Java</span>
+          <span id="javaArrow">▾</span>
+        </button>
+        <div class="submenu" id="javaSubmenu"></div>
+      </div>
+      <div class="menu-topic">
+        <button class="menu-group-btn" id="pythonMenuBtn" aria-expanded="true">
+          <span>4. Python</span>
+          <span id="pythonArrow">▾</span>
+        </button>
+        <div class="submenu" id="pythonSubmenu"></div>
+      </div>
+      <div class="menu-topic">
+        <button class="menu-group-btn" id="dataStructureMenuBtn" aria-expanded="true">
+          <span>5. Data Structures</span>
+          <span id="dataStructureArrow">▾</span>
+        </button>
+        <div class="submenu" id="dataStructureSubmenu"></div>
+      </div>
+
+      <div class="bookmarks-box">
+        <div class="bookmarks-title">Bookmarks</div>
+        <div id="bookmarksList"></div>
+      </div>
+    </div>
+  </aside>
+
+  <aside class="bookmark-rail" id="bookmarkRail" aria-label="Pinned bookmarks">
+    <div class="bookmark-rail-header">
+      <span>Pinned pages</span>
+      <span><span id="bookmarkCount">0</span>
+        <button class="btn bookmark-rail-toggle" id="bookmarkRailToggle" aria-expanded="false">Show</button>
+      </span>
+    </div>
+    <div class="bookmark-rail-list" id="bookmarkRailList"></div>
+  </aside>
+
+  <div class="search-results" id="searchResults"></div>
+
+  <main class="stage">
+    <section class="book" id="book" aria-live="polite">
+      <article class="page" id="leftPage"></article>
+      <div class="spine"></div>
+      <article class="page" id="rightPage"></article>
+    </section>
+  </main>
+
+  <footer class="bottombar">
+    <button class="btn" id="prevBtn">← Previous</button>
+    <div class="progress-wrap">
+      <span id="pageCounter">Pages 1–2 / 10</span>
+      <div class="progress-track" id="progressTrack" title="Jump through book">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <span id="pctLabel">0%</span>
+    </div>
+    <button class="btn" id="nextBtn">Next →</button>
+  </footer>
+
+  <script>
+    const PAGES = [
+      {
+        id: "cover",
+        chapter: "OOP",
+        title: "OOP 360°",
+        kicker: "Interactive E-Book",
+        html: `
+          <div style="padding: 24px 0;">
+            <div class="page-kicker">Software Engineering & Research Assistant Guide</div>
+            <h1 style="font-size: 2.5rem; margin-bottom: 14px;">Object-Oriented Programming: Complete 360°</h1>
+            <p style="font-size: 1.08rem; color: var(--muted);">
+              Learn classes and objects, encapsulation, inheritance, polymorphism, abstraction, and how they work together in a complete program.
+            </p>
+            <div class="callout">
+              <strong>How to Read:</strong> Use <code>←</code> / <code>→</code> keys or the bottom controls to turn pages. Open <strong>☰ Menu → OOP</strong> on the left to jump to any topic.
+            </div>
+            <ul>
+              <li><strong>Part I:</strong> Class, Object & the Four OOP Pillars</li>
+              <li><strong>Part II:</strong> Trap & Bug Spotting</li>
+              <li><strong>Part III:</strong> Architectural Wiring (SOLID & Factories)</li>
+              <li><strong>Part IV:</strong> Production & Evolution</li>
+              <li><strong>Part V:</strong> Exam Rapid-Fire & Cheatsheet</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: "toc",
+        chapter: "OOP",
+        title: "Table of Contents",
+        kicker: "Inside OOP",
+        html: `
+          <h2>OOP Submenu Topics</h2>
+          <p>Every chapter below is linked in the left <strong>OOP</strong> submenu and saved automatically in your reading progress.</p>
+          <table>
+            <thead><tr><th>Topic</th><th>Focus</th></tr></thead>
+            <tbody>
+              <tr><td>Part I.1 Class & Object</td><td>Blueprints, instances, state, behavior, constructors</td></tr>
+              <tr><td>Part I.2 Encapsulation</td><td>Access control, invariants, validation, safe state changes</td></tr>
+              <tr><td>Part I.3 Inheritance</td><td>Is-a relationships, overriding, constructors, composition trade-offs</td></tr>
+              <tr><td>Part I.4 Polymorphism</td><td>Overloading, overriding, dynamic dispatch, examples</td></tr>
+              <tr><td>Part I.5 Abstraction</td><td>Essential contracts, abstract classes, interfaces</td></tr>
+              <tr><td>Part I.6 Complete Solution</td><td>One runnable Java program combining all five topics</td></tr>
+              <tr><td>Part I.7 Self-Test</td><td>Practice questions with worked answers</td></tr>
+              <tr><td>Part II. Trap & Bug Spotting</td><td>Leaked refs, fragile inheritance, shallow copies, setters</td></tr>
+              <tr><td>Part III. Architectural Wiring</td><td>SOLID collectors, interfaces vs. abstract classes, factories</td></tr>
+              <tr><td>Part IV. Production & Evolution</td><td>Versioning, concurrency, lifecycles, strangler refactors</td></tr>
+              <tr><td>Part V. Exam Q&A Cheatsheet</td><td>High-yield written answers</td></tr>
+            </tbody>
+          </table>
+        `
+      },
+      {
+        id: "part1-guide",
+        chapter: "OOP • Part I",
+        title: "Part I Study Guide",
+        kicker: "Part I • Learning Roadmap",
+        html: `
+          <h2>Part I: Study Guide</h2>
+          <p>This part builds the foundational OOP ideas in a deliberate order. Learn what classes and objects are, then how objects protect their state, how related types share a contract, and how callers work with different implementations.</p>
+          <h3>Learning outcomes</h3>
+          <ol>
+            <li>Define classes, objects, state, behavior, identity, and constructors.</li>
+            <li>Use encapsulation to protect data and enforce valid state.</li>
+            <li>Explain inheritance as an is-a relationship and identify when composition is better.</li>
+            <li>Distinguish method overloading from overriding and trace dynamic dispatch.</li>
+            <li>Use abstract classes and interfaces to express contracts and hide implementation detail.</li>
+            <li>Read and explain a complete program that combines all five ideas.</li>
+          </ol>
+          <h3>Recommended study path</h3>
+          <p>Read the five topic chapters in order. Trace the payroll example line by line, then answer the self-test without looking at the answers. Finally, use search or the menu to revisit any term you could not explain in your own words.</p>
+          <h3>Reader features</h3>
+          <ul>
+            <li><strong>Menu / table of contents:</strong> jump directly to a chapter.</li>
+            <li><strong>Search:</strong> find terms throughout the book.</li>
+            <li><strong>Previous / Next and arrow keys:</strong> move through paired pages.</li>
+            <li><strong>Progress bar:</strong> see reading progress and jump to a position.</li>
+            <li><strong>Bookmarks:</strong> save useful spreads for revision.</li>
+            <li><strong>A- / A+, themes, fullscreen:</strong> customize reading comfort.</li>
+            <li><strong>Print:</strong> use the browser's print command for a paper-friendly copy.</li>
+          </ul>
+          <div class="callout"><strong>Study tip:</strong> For each OOP concept, practice four things: a one-sentence definition, the language mechanism, a small code example, and one benefit or limitation.</div>
+        `
+      },
+      {
+        id: "ch1-syntax",
+        chapter: "OOP",
+        title: "I.1 Class & Object",
+        kicker: "Part I • Foundations",
+        html: `
+          <h2>1. Class and Object</h2>
+          <div class="callout"><strong>Learning goals:</strong> Define a class and object, identify state and behavior, construct valid instances, and explain object identity.</div>
+          <p>A <strong>class</strong> is a programmer-defined type or blueprint. It declares the data an instance can hold and the operations that can be performed on it. An <strong>object</strong> is a particular instance created from that class at runtime.</p>
+          <table>
+            <thead><tr><th>Concept</th><th>Meaning</th><th>Student example</th></tr></thead>
+            <tbody>
+              <tr><td>Class</td><td>Type definition describing common fields and methods</td><td><code>Student</code></td></tr>
+              <tr><td>Object / instance</td><td>One concrete value created from a class</td><td><code>studentA</code></td></tr>
+              <tr><td>State</td><td>Current field values of one object</td><td>Name and student ID</td></tr>
+              <tr><td>Behavior</td><td>Operations provided by the object</td><td><code>enroll()</code>, <code>printProfile()</code></td></tr>
+              <tr><td>Constructor</td><td>Special initialization operation used when creating an object</td><td><code>new Student(...)</code></td></tr>
+              <tr><td>Identity</td><td>Which individual object it is, independent of equal field values</td><td>Two students can share a name but remain different objects</td></tr>
+            </tbody>
+          </table>
+          <h3>Java class, constructor, and object creation</h3>
+          <pre>class Student {
+    private final String studentId;
+    private String name;
+
+    Student(String studentId, String name) {
+        if (studentId == null || studentId.isBlank()) {
+            throw new IllegalArgumentException("studentId is required");
+        }
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("name is required");
+        }
+        this.studentId = studentId;
+        this.name = name;
+    }
+
+    String getStudentId() {
+        return studentId;
+    }
+
+    String getName() {
+        return name;
+    }
+
+    void rename(String newName) {
+        if (newName == null || newName.isBlank()) {
+            throw new IllegalArgumentException("name is required");
+        }
+        name = newName;
+    }
+}
+
+Student studentA = new Student("S-101", "Amina");
+Student studentB = new Student("S-102", "Rafi");</pre>
+          <p><code>new Student(...)</code> creates an object and calls its constructor. <code>this</code> refers to the current object, so <code>this.studentId</code> is its field. Each object has its own instance fields; changing <code>studentA</code>'s name does not change <code>studentB</code>.</p>
+          <h3>Important distinctions</h3>
+          <ul>
+            <li>A class is a definition; an object is a runtime instance. A class can create many objects.</li>
+            <li>A reference variable holds a way to access an object; it is not the object itself. Multiple references can point to the same object.</li>
+            <li>Two distinct objects may have equal field values but still have different identities.</li>
+            <li>Instance fields belong to each object. Static fields belong to the class and are shared.</li>
+            <li>A constructor establishes a valid initial state. It has the class name in Java and no return type.</li>
+          </ul>
+          <div class="callout"><strong>Exam-ready answer:</strong> A class defines the state and behavior of a type. An object is a particular runtime instance of that class, with its own identity and current field values. A constructor initializes the instance when it is created.</div>
+        `
+      },
+      {
+        id: "ch1-encapsulation",
+        chapter: "OOP • Part I",
+        title: "I.2 Encapsulation",
+        kicker: "Part I • Pillar 1",
+        html: `
+          <h2>2. Encapsulation</h2>
+          <div class="callout"><strong>Learning goals:</strong> Explain encapsulation, use access modifiers, protect invariants, and distinguish controlled operations from blind getters/setters.</div>
+          <p><strong>Encapsulation</strong> bundles data and the operations that work on that data inside a class, then controls how other code can interact with the object's state. Its purpose is not merely to hide fields: it gives the class responsibility for keeping its data valid.</p>
+          <h3>Worked example: a bank account</h3>
+          <pre>class BankAccount {
+    private final String accountNumber;
+    private long balanceCents;
+
+    BankAccount(String accountNumber, long openingBalanceCents) {
+        if (accountNumber == null || accountNumber.isBlank()) {
+            throw new IllegalArgumentException("account number is required");
+        }
+        if (openingBalanceCents &lt; 0) {
+            throw new IllegalArgumentException("opening balance cannot be negative");
+        }
+        this.accountNumber = accountNumber;
+        this.balanceCents = openingBalanceCents;
+    }
+
+    public String getAccountNumber() {
+        return accountNumber;
+    }
+
+    public long getBalanceCents() {
+        return balanceCents;
+    }
+
+    public void deposit(long amountCents) {
+        if (amountCents &lt;= 0) {
+            throw new IllegalArgumentException("deposit must be positive");
+        }
+        balanceCents += amountCents;
+    }
+
+    public void withdraw(long amountCents) {
+        if (amountCents &lt;= 0 || amountCents &gt; balanceCents) {
+            throw new IllegalArgumentException("invalid withdrawal");
+        }
+        balanceCents -= amountCents;
+    }
+}</pre>
+          <p>The balance is private, so callers cannot assign a negative value directly. Instead, they request a deposit or withdrawal. The class checks the request and owns the state change.</p>
+          <h3>Access modifiers in Java</h3>
+          <table>
+            <thead><tr><th>Modifier</th><th>Access</th><th>Typical use</th></tr></thead>
+            <tbody>
+              <tr><td><code>private</code></td><td>Only inside the declaring class</td><td>Internal fields and helper methods</td></tr>
+              <tr><td>(no modifier)</td><td>Within the same package</td><td>Package-level implementation details</td></tr>
+              <tr><td><code>protected</code></td><td>Same package and subclasses</td><td>Carefully chosen extension hooks</td></tr>
+              <tr><td><code>public</code></td><td>Anywhere the class is accessible</td><td>Supported public API</td></tr>
+            </tbody>
+          </table>
+          <h3>Benefits and common mistakes</h3>
+          <ul>
+            <li><strong>Validation:</strong> reject invalid input before it corrupts state.</li>
+            <li><strong>Maintainability:</strong> internal representation can change while the public contract remains stable.</li>
+            <li><strong>Reduced coupling:</strong> callers use meaningful operations instead of depending on field layout.</li>
+            <li><strong>Not encapsulation:</strong> making every field public or adding an unchecked setter for every field.</li>
+            <li><strong>Not a security boundary:</strong> language access modifiers organize and restrict code access; they do not replace authorization or application security.</li>
+          </ul>
+          <p>A getter can be appropriate for a read-only value. A setter is appropriate only when arbitrary replacement is a valid domain operation and validation is enforced. Prefer intention-revealing methods such as <code>withdraw()</code> over <code>setBalance()</code>.</p>
+          <div class="callout"><strong>Exam-ready answer:</strong> Encapsulation combines data with the methods that operate on it and controls access to the state. Private fields plus validated operations protect class invariants, reduce coupling, and let the implementation change without breaking callers.</div>
+        `
+      },
+      {
+        id: "ch1-inheritance",
+        chapter: "OOP • Part I",
+        title: "I.3 Inheritance",
+        kicker: "Part I • Pillar 2",
+        html: `
+          <h2>3. Inheritance</h2>
+          <div class="callout"><strong>Learning goals:</strong> Explain a superclass/subclass relationship, use <code>extends</code> and <code>super</code>, override behavior, and recognize when inheritance is a poor fit.</div>
+          <p><strong>Inheritance</strong> lets a subclass derive from a superclass and reuse or specialize its accessible behavior. It models an <strong>is-a</strong> relationship: a <code>Dog</code> is an <code>Animal</code>. In Java, a class can extend one class, though it may implement multiple interfaces.</p>
+          <h3>Example: employees</h3>
+          <pre>class Employee {
+    private final String name;
+
+    Employee(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("name is required");
+        }
+        this.name = name;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String describeRole() {
+        return "Employee";
+    }
+}
+
+class ResearchAssistant extends Employee {
+    private final String researchArea;
+
+    ResearchAssistant(String name, String researchArea) {
+        super(name);
+        if (researchArea == null || researchArea.isBlank()) {
+            throw new IllegalArgumentException("research area is required");
+        }
+        this.researchArea = researchArea;
+    }
+
+    public String getResearchArea() {
+        return researchArea;
+    }
+
+    @Override
+    public String describeRole() {
+        return "Research Assistant";
+    }
+}</pre>
+          <p><code>ResearchAssistant</code> inherits the public <code>getName()</code> behavior and adds a research area. <code>super(name)</code> calls the superclass constructor and must be the first constructor statement in Java. <code>@Override</code> asks the compiler to verify that the method really overrides an inherited method.</p>
+          <h3>What is and is not inherited</h3>
+          <ul>
+            <li>Constructors are not inherited; a subclass constructor invokes a superclass constructor with <code>super(...)</code>.</li>
+            <li>Private superclass members are not directly accessible by the subclass. Use an intentional public/protected operation when extension needs access.</li>
+            <li>Overriding replaces an inherited instance method implementation. Static methods are hidden rather than dynamically overridden; fields are also hidden, not polymorphically overridden.</li>
+            <li><code>final</code> can prevent a class from being subclassed or a method from being overridden.</li>
+          </ul>
+          <h3>Advantages, risks, and design test</h3>
+          <p>Inheritance can express a genuine type hierarchy, share stable common behavior, and enable subtype polymorphism. It can also tightly couple child classes to parent implementation details, create fragile base-class behavior, and make changes difficult to reason about.</p>
+          <ol>
+            <li>Ask whether every instance of the child can safely be used anywhere the parent is expected.</li>
+            <li>Check that the child preserves the parent's promises and does not strengthen preconditions or weaken postconditions.</li>
+            <li>If the relationship is only code reuse or a <em>has-a</em> relationship, prefer composition: keep a helper object as a field and delegate to it.</li>
+          </ol>
+          <div class="callout"><strong>Exam-ready answer:</strong> Inheritance creates a subclass/superclass relationship in which a subclass specializes an existing type. It supports reuse and subtype polymorphism, but should represent a valid is-a relationship; composition is often safer for reuse alone.</div>
+        `
+      },
+      {
+        id: "ch1-poly",
+        chapter: "OOP",
+        title: "I.4 Polymorphism",
+        kicker: "Part I • Pillar 3",
+        html: `
+          <h2>4. Polymorphism</h2>
+          <div class="callout"><strong>Learning goals:</strong> Distinguish overloading from overriding, trace dynamic dispatch, and explain why a base type can refer to different subclass objects.</div>
+          <p><strong>Polymorphism</strong> means “many forms.” A caller can use one common operation while the actual behavior depends on the type or value being used. This lets code work with a general contract instead of being hard-coded to each concrete class.</p>
+          <h3>Runtime polymorphism: overriding and dynamic dispatch</h3>
+          <pre>Employee first = new Employee("Amina");
+Employee second = new ResearchAssistant("Rafi", "robotics");
+
+System.out.println(first.describeRole());  // Employee
+System.out.println(second.describeRole()); // Research Assistant</pre>
+          <p>Both variables have declared type <code>Employee</code>, but <code>second</code> refers to a <code>ResearchAssistant</code> object. For an overridden instance method, Java selects the implementation using the runtime object's class. This is <strong>dynamic dispatch</strong>.</p>
+          <h3>Overloading versus overriding</h3>
+          <table>
+            <thead><tr><th>Feature</th><th>Overloading</th><th>Overriding</th></tr></thead>
+            <tbody>
+              <tr><td>Meaning</td><td>Same method name, different parameter list</td><td>Subclass supplies a compatible implementation of an inherited instance method</td></tr>
+              <tr><td>Where</td><td>Usually same class; may also occur across inheritance</td><td>Superclass and subclass</td></tr>
+              <tr><td>Selection</td><td>Compile time, based on arguments and declared types</td><td>Runtime, based on actual object type</td></tr>
+              <tr><td>Return type</td><td>Cannot overload by return type alone</td><td>Must be compatible; Java permits covariant reference returns</td></tr>
+              <tr><td>Annotation</td><td>No special annotation</td><td>Use <code>@Override</code> to catch mistakes</td></tr>
+            </tbody>
+          </table>
+          <pre>class Printer {
+    void print(String text) { System.out.println(text); }
+    void print(int number)  { System.out.println(number); } // overload
+}</pre>
+          <h3>Other forms of polymorphism</h3>
+          <ul>
+            <li><strong>Subtype polymorphism:</strong> use a subclass through a superclass or interface reference; overridden behavior is selected at runtime.</li>
+            <li><strong>Ad-hoc polymorphism:</strong> method/operator overloading; the compiler chooses a matching signature.</li>
+            <li><strong>Parametric polymorphism:</strong> generics let one algorithm work with a family of types, such as <code>List&lt;T&gt;</code>.</li>
+          </ul>
+          <p><strong>Benefits:</strong> common client code, fewer type-specific conditionals, easier extension, and simpler testing with alternate implementations. Polymorphism works best when each implementation honors the shared contract.</p>
+          <div class="callout"><strong>Exam-ready answer:</strong> Polymorphism allows one interface or superclass reference to represent objects of different concrete types. With overriding, a call to an instance method is dynamically dispatched to the runtime object's implementation; overloading is instead selected at compile time from the method signature.</div>
+        `
+      },
+      {
+        id: "ch1-abstraction",
+        chapter: "OOP • Part I",
+        title: "I.5 Abstraction",
+        kicker: "Part I • Pillar 4",
+        html: `
+          <h2>5. Abstraction</h2>
+          <div class="callout"><strong>Learning goals:</strong> Explain abstraction, identify essential behavior, distinguish abstract classes from interfaces, and implement a contract.</div>
+          <p><strong>Abstraction</strong> exposes the essential operations a caller needs while hiding unnecessary implementation detail. The user of a payment service needs to call <code>pay(amount)</code>; the user need not know which network protocol or provider carries out the payment.</p>
+          <p>Abstraction is about the <em>view and contract</em> offered to a caller. Encapsulation is about bundling state and behavior and controlling state access. They complement one another but are not synonyms.</p>
+          <h3>Abstract class</h3>
+          <p>An abstract class cannot be instantiated directly. It can hold state, constructors, concrete methods, and abstract methods that subclasses must implement.</p>
+          <pre>abstract class Shape {
+    private final String color;
+
+    protected Shape(String color) {
+        if (color == null || color.isBlank()) {
+            throw new IllegalArgumentException("color is required");
+        }
+        this.color = color;
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public abstract double area();
+}
+
+class Circle extends Shape {
+    private final double radius;
+
+    Circle(String color, double radius) {
+        super(color);
+        if (radius &lt;= 0) throw new IllegalArgumentException("radius must be positive");
+        this.radius = radius;
+    }
+
+    @Override
+    public double area() {
+        return Math.PI * radius * radius;
+    }
+}</pre>
+          <h3>Interface</h3>
+          <p>An interface defines a contract that unrelated classes can implement. A class can implement multiple interfaces, which is useful when types share a capability but do not belong to one inheritance family.</p>
+          <pre>interface Payable {
+    long amountDueCents();
+}
+
+class Invoice implements Payable {
+    private final long totalCents;
+
+    Invoice(long totalCents) {
+        if (totalCents &lt; 0) throw new IllegalArgumentException("total cannot be negative");
+        this.totalCents = totalCents;
+    }
+
+    @Override
+    public long amountDueCents() {
+        return totalCents;
+    }
+}</pre>
+          <h3>Abstract class or interface?</h3>
+          <table>
+            <thead><tr><th>Choose an abstract class when...</th><th>Choose an interface when...</th></tr></thead>
+            <tbody>
+              <tr><td>Closely related types share state, constructor rules, or substantial implementation</td><td>You need a capability/contract across possibly unrelated types</td></tr>
+              <tr><td>A common base type is part of the domain model</td><td>Types should be free to extend another class</td></tr>
+              <tr><td>One base class is sufficient (Java allows a class to extend only one class)</td><td>A type may implement several independent contracts</td></tr>
+            </tbody>
+          </table>
+          <p>Neither is automatically better. Keep the public contract small, document expected behavior, and avoid exposing implementation choices that callers do not need.</p>
+          <div class="callout"><strong>Exam-ready answer:</strong> Abstraction represents the essential features of a system and hides irrelevant implementation details. Abstract classes provide a partial implementation and shared state for related types; interfaces define capabilities or contracts that multiple types can implement.</div>
+        `
+      },
+      {
+        id: "ch1-complete-solution",
+        chapter: "OOP • Part I",
+        title: "I.6 Complete OOP Solution",
+        kicker: "Part I • Worked Example",
+        html: `
+          <h2>6. Complete Worked Solution: Payroll</h2>
+          <p>This runnable Java example combines the five topics in one small program: a concrete class and objects, encapsulated fields, inheritance, overriding-based polymorphism, and abstraction through an abstract superclass.</p>
+          <pre>public class OOPPart1Demo {
+    abstract static class Employee {
+        private final String name;
+        private final String employeeId;
+
+        Employee(String name, String employeeId) {
+            if (name == null || name.isBlank()) {
+                throw new IllegalArgumentException("name is required");
+            }
+            if (employeeId == null || employeeId.isBlank()) {
+                throw new IllegalArgumentException("employee ID is required");
+            }
+            this.name = name;
+            this.employeeId = employeeId;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public String getEmployeeId() {
+            return employeeId;
+        }
+
+        public abstract long monthlyPayCents();
+
+        public String paySummary() {
+            return name + " (" + employeeId + "): "
+                    + monthlyPayCents() + " cents";
+        }
+    }
+
+    static final class SalariedEmployee extends Employee {
+        private final long monthlySalaryCents;
+
+        SalariedEmployee(String name, String id, long salaryCents) {
+            super(name, id);
+            if (salaryCents &lt; 0) {
+                throw new IllegalArgumentException("salary cannot be negative");
+            }
+            this.monthlySalaryCents = salaryCents;
+        }
+
+        @Override
+        public long monthlyPayCents() {
+            return monthlySalaryCents;
+        }
+    }
+
+    static final class HourlyEmployee extends Employee {
+        private final long hourlyRateCents;
+        private final int hoursWorked;
+
+        HourlyEmployee(String name, String id, long rateCents, int hours) {
+            super(name, id);
+            if (rateCents &lt; 0 || hours &lt; 0) {
+                throw new IllegalArgumentException("rate and hours cannot be negative");
+            }
+            this.hourlyRateCents = rateCents;
+            this.hoursWorked = hours;
+        }
+
+        @Override
+        public long monthlyPayCents() {
+            return hourlyRateCents * hoursWorked;
+        }
+    }
+
+    public static void main(String[] args) {
+        Employee[] team = {
+            new SalariedEmployee("Amina", "E-101", 350000),
+            new HourlyEmployee("Rafi", "E-102", 2500, 120)
+        };
+
+        for (Employee employee : team) {
+            System.out.println(employee.paySummary());
+        }
+    }
+}</pre>
+          <h3>How the solution demonstrates each concept</h3>
+          <table>
+            <thead><tr><th>Topic</th><th>Where it appears</th><th>Why it matters</th></tr></thead>
+            <tbody>
+              <tr><td>Class and object</td><td><code>Employee</code>, the two subclasses, and each <code>new</code> expression</td><td>Classes define types; the array contains concrete runtime instances</td></tr>
+              <tr><td>Encapsulation</td><td><code>private final</code> fields and validating constructors</td><td>Callers cannot put the objects into invalid states by directly changing their fields</td></tr>
+              <tr><td>Inheritance</td><td><code>SalariedEmployee extends Employee</code> and <code>HourlyEmployee extends Employee</code></td><td>Both specialized types share the employee contract and common identity data</td></tr>
+              <tr><td>Polymorphism</td><td>The loop calls <code>employee.paySummary()</code> and <code>monthlyPayCents()</code></td><td>The overridden pay method is selected according to each object's actual class</td></tr>
+              <tr><td>Abstraction</td><td><code>abstract class Employee</code> and abstract <code>monthlyPayCents()</code></td><td>The base type defines what every employee must provide without prescribing one pay formula</td></tr>
+            </tbody>
+          </table>
+          <h3>Expected output</h3>
+          <pre>Amina (E-101): 350000 cents
+Rafi (E-102): 300000 cents</pre>
+          <p>Save the code as <code>OOPPart1Demo.java</code>, compile with <code>javac OOPPart1Demo.java</code>, then run with <code>java OOPPart1Demo</code>. Integer cents avoid floating-point rounding in this small money example. A production payroll system would also define currency, overtime, taxes, and authorization rules.</p>
+        `
+      },
+      {
+        id: "ch1-self-test",
+        chapter: "OOP • Part I",
+        title: "I.7 Self-Test & Answers",
+        kicker: "Part I • Review",
+        html: `
+          <h2>7. Self-Test with Worked Answers</h2>
+          <p>Try answering each question before opening the answer. These questions check the distinctions most commonly tested in introductory OOP exams.</p>
+          <ol>
+            <li><strong>What is the difference between a class and an object?</strong><br><em>Answer:</em> A class defines a type's fields and operations. An object is one runtime instance with its own identity and state.</li>
+            <li><strong>Why make a bank account's balance private instead of providing <code>setBalance()</code>?</strong><br><em>Answer:</em> A public unchecked setter allows callers to bypass rules such as preventing a negative balance. Private state and validated operations like <code>deposit()</code> and <code>withdraw()</code> keep the invariant under the class's control.</li>
+            <li><strong>What does <code>super(...)</code> do in a subclass constructor?</strong><br><em>Answer:</em> It invokes the superclass constructor to initialize the inherited portion of the object. In Java it must be the first constructor statement when written explicitly.</li>
+            <li><strong>Overloading or overriding: which is resolved at runtime?</strong><br><em>Answer:</em> Overriding of an instance method uses runtime dispatch based on the actual object type. Overload selection is done at compile time using the method signatures and argument types.</li>
+            <li><strong>Can an abstract class be instantiated directly?</strong><br><em>Answer:</em> No. It can define shared state and concrete behavior, but a concrete subclass must provide implementations for its abstract methods before objects can be created.</li>
+            <li><strong>When is an interface preferable to an abstract class?</strong><br><em>Answer:</em> When unrelated types need to promise the same capability, or when a type should be able to adopt multiple contracts without using up its one Java superclass.</li>
+            <li><strong>Give an example of composition instead of inheritance.</strong><br><em>Answer:</em> A <code>Car</code> has an <code>Engine</code>, so it can store an <code>Engine</code> field and delegate starting to it. A car is not a kind of engine, so extending <code>Engine</code> would misrepresent the domain.</li>
+          </ol>
+          <h3>Quick revision map</h3>
+          <table>
+            <thead><tr><th>Question word</th><th>Recall</th></tr></thead>
+            <tbody>
+              <tr><td>Blueprint / instance</td><td>Class / object</td></tr>
+              <tr><td>Protect valid state</td><td>Encapsulation and invariants</td></tr>
+              <tr><td>Is-a / specialize</td><td>Inheritance</td></tr>
+              <tr><td>Same call, different implementation</td><td>Polymorphism / dynamic dispatch</td></tr>
+              <tr><td>Essential contract, hide details</td><td>Abstraction</td></tr>
+            </tbody>
+          </table>
+          <div class="callout"><strong>Before your exam:</strong> For each concept, define it, name the mechanism, give one example, and state one benefit or risk. For code questions, identify the declared reference type, actual object type, and whether the method is overloaded or overridden.</div>
+        `
+      },
+      {
+        id: "ch2-traps",
+        chapter: "OOP",
+        title: "2. Trap & Bug Spotting",
+        kicker: "Part II • Diagnostics",
+        html: `
+          <h2>Encapsulation & Inheritance Traps</h2>
+          <p><strong>Fragile Base Class:</strong> Overriding a method can double-count or bypass invariants if the parent invokes overridable helpers internally.</p>
+          <pre>// BUG: HashSet.addAll() calls add() internally
+class CountingSet&lt;E&gt; extends HashSet&lt;E&gt; {
+    int count = 0;
+    @Override public boolean add(E e) {
+        count++;
+        return super.add(e);
+    }
+}</pre>
+          <ul>
+            <li><strong>Leaked references:</strong> Returning a mutable list/dict directly lets callers mutate internal state.</li>
+            <li><strong>Blind setters:</strong> Exposing setters for every field bypasses domain validation.</li>
+          </ul>
+        `
+      },
+      {
+        id: "ch2-fixes",
+        chapter: "OOP",
+        title: "2B. Defensive Fixes",
+        kicker: "Part II • Diagnostics",
+        html: `
+          <h2>Hardening Classes on Paper</h2>
+          <table>
+            <thead><tr><th>Bug</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Mutable list leak</td><td>Return snapshot copy or unmodifiable view</td></tr>
+              <tr><td>Two-phase init bugs</td><td>Validate invariants in constructor</td></tr>
+              <tr><td>Shallow clone drift</td><td>Deep copy nested mutable structures</td></tr>
+              <tr><td>Callback deadlocks</td><td>Emit events outside internal locks</td></tr>
+            </tbody>
+          </table>
+          <div class="callout">
+            <strong>Law of Demeter:</strong> Tell objects what to do (<code>robot.setDriveSpeed(50)</code>) instead of chaining getters.
+          </div>
+        `
+      },
+      {
+        id: "ch3-wiring",
+        chapter: "OOP",
+        title: "3. Architectural Wiring",
+        kicker: "Part III • SOLID & Factories",
+        html: `
+          <h2>Pluggable Data Collectors (SOLID)</h2>
+          <p>Keep the core collector contract narrow and separate optional capabilities like health checks or replay seeking.</p>
+          <pre>class DataCollector(Protocol):
+    def start(self, on_sample: Callable[[TelemetrySample], None]) -> None: ...
+    def stop(self) -> None: ...
+
+class Replayable(Protocol):
+    def seek(self, start_ms: int) -> None: ...
+
+class CollectorFactory(Protocol):
+    def create(self, kind: str, cfg: dict) -> DataCollector: ...</pre>
+          <p><strong>SRP & OCP:</strong> Add MQTT, REST, or serial collectors via registration without editing the pipeline loop.</p>
+        `
+      },
+      {
+        id: "ch3-singleton",
+        chapter: "OOP",
+        title: "3B. Singleton vs. Factory",
+        kicker: "Part III • Lifecycles",
+        html: `
+          <h2>Singleton vs. Factory Trade-Offs</h2>
+          <p><strong>Singleton:</strong> Single shared instance (thread-safe via locks/enums). Risk: hidden global state, test coupling, multi-device collisions.</p>
+          <p><strong>Factory + DI:</strong> Creates scoped instances per rover, broker, or experiment; easy to mock and isolate.</p>
+          <div class="callout">
+            <strong>Lifecycle Rule:</strong> Acquire resources in constructors/factories, enforce idempotent <code>stop()</code>/<code>close()</code>, and pass explicit cancellation/timeouts.
+          </div>
+        `
+      },
+      {
+        id: "ch4-prod",
+        chapter: "OOP",
+        title: "4. Production & Evolution",
+        kicker: "Part IV • Scale",
+        html: `
+          <h2>Evolving Systems Without Regressions</h2>
+          <ul>
+            <li><strong>Schema & API versioning:</strong> Add additive fields; version payloads before breaking consumers.</li>
+            <li><strong>Strangler refactor:</strong> Wrap legacy modules behind adapters and migrate traffic incrementally.</li>
+            <li><strong>Observability:</strong> Attach correlation IDs, bounded queues, and backpressure metrics to every boundary.</li>
+          </ul>
+          <pre># Safe evolution: adapter shields callers from v1 -> v2
+class LegacyAdapter:
+    def __init__(self, v2_client): self._client = v2_client
+    def read(self): return self._client.fetch_normalized().legacy_view()</pre>
+        `
+      },
+      {
+        id: "ch5-qa",
+        chapter: "OOP",
+        title: "5. Exam Q&A Cheatsheet",
+        kicker: "Part V • Final Review",
+        html: `
+          <h2>High-Yield Written Answers</h2>
+          <ol>
+            <li><strong>Composition vs. Inheritance:</strong> Composition delegates via <em>has-a</em> for loose coupling; inheritance couples to parent internals.</li>
+            <li><strong>Why getters/setters fail:</strong> Unvalidated setters break invariants and leak internal structure.</li>
+            <li><strong>Singleton in robotics:</strong> Avoid for per-rover clients; use Factories + DI.</li>
+            <li><strong>Testing private logic:</strong> Test through public contracts, ports, and fakes rather than exposing internals.</li>
+          </ol>
+          <div class="callout">
+            <strong>Exam Formula:</strong> 1-line definition → main risk/edge case → concrete fix.
+          </div>
+        `
+      }
+    ];
+
+    const THEMES = ["paper", "sepia", "dark"];
+    const STATE_KEY = "oop_360_ebook_state_v3";
+    const PREVIOUS_STATE_KEY = "oop_360_ebook_state_v2";
+    const LEGACY_STATE_KEY = "oop_360_ebook_state_v1";
+
+    let state = {
+      spread: 0,
+      viewMode: "spread",
+      fontSize: 16.5,
+      themeIdx: 0,
+      bookmarks: [],
+      submenuOpen: true,
+      sqlSubmenuOpen: true,
+      javaSubmenuOpen: true,
+      pythonSubmenuOpen: true,
+      dataStructureSubmenuOpen: true,
+      bookmarkRailExpanded: false
+    };
+
+    try {
+      const currentState = localStorage.getItem(STATE_KEY);
+      const previousState = currentState ? null : localStorage.getItem(PREVIOUS_STATE_KEY);
+      const legacyState = currentState || previousState ? null : localStorage.getItem(LEGACY_STATE_KEY);
+      const saved = JSON.parse(currentState || previousState || legacyState || "null");
+      if (saved) {
+        if (previousState) {
+          const migrateIndex = (index) => Number.isInteger(index) ? index + 1 : 0;
+          saved.spread = migrateIndex(saved.spread);
+          saved.bookmarks = Array.isArray(saved.bookmarks)
+            ? saved.bookmarks.map(migrateIndex)
+            : [];
+        } else if (legacyState) {
+          const migrateIndex = (index) => {
+            if (!Number.isInteger(index)) return 0;
+            if (index <= 1) return index;
+            if (index === 2) return 3;
+            return index + 3;
+          };
+          saved.spread = migrateIndex(saved.spread);
+          saved.bookmarks = Array.isArray(saved.bookmarks)
+            ? saved.bookmarks.map(migrateIndex)
+            : [];
+        }
+        state = { ...state, ...saved };
+      }
+    } catch (_) {}
+
+    function saveState() {
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    const leftPage = document.getElementById("leftPage");
+    const rightPage = document.getElementById("rightPage");
+    const drawer = document.getElementById("drawer");
+    const backdrop = document.getElementById("backdrop");
+    const oopSubmenu = document.getElementById("oopSubmenu");
+    const oopArrow = document.getElementById("oopArrow");
+    const sqlSubmenu = document.getElementById("sqlSubmenu");
+    const sqlArrow = document.getElementById("sqlArrow");
+    const javaSubmenu = document.getElementById("javaSubmenu");
+    const pythonSubmenu = document.getElementById("pythonSubmenu");
+    const dataStructureSubmenu = document.getElementById("dataStructureSubmenu");
+    const searchResults = document.getElementById("searchResults");
+    const bookmarkRail = document.getElementById("bookmarkRail");
+    const bookmarkRailList = document.getElementById("bookmarkRailList");
+
+    function maxSpread() {
+      return Math.max(0, PAGES.length - 1);
+    }
+
+    function normalizeSpread(idx) {
+      const clamped = Math.max(0, Math.min(Math.floor(idx), maxSpread()));
+      return state.viewMode === "spread" ? clamped - (clamped % 2) : clamped;
+    }
+
+    function jumpToPage(index) {
+      state.spread = normalizeSpread(index);
+      closeDrawer();
+      renderBook();
+    }
+
+    function loadSqlChecklist() {
+      try {
+        return new Set(JSON.parse(localStorage.getItem("sql_360_done_v1") || "[]"));
+      } catch {
+        return new Set();
+      }
+    }
+
+    function renderPage(el, page, pageNum) {
+      if (!page) {
+        el.className = "page empty";
+        el.innerHTML = "End of Book";
+        return;
+      }
+      el.className = "page";
+      el.innerHTML = `
+        <button class="btn page-bookmark${state.bookmarks.includes(pageNum - 1) ? " active" : ""}"
+                data-bookmark-page="${pageNum - 1}" aria-pressed="${state.bookmarks.includes(pageNum - 1)}">
+          ${state.bookmarks.includes(pageNum - 1) ? "★ Saved" : "☆ Bookmark"}
+        </button>
+        <div class="page-kicker">${page.kicker}</div>
+        ${page.html}
+        <div class="page-footer">
+          <span>${page.chapter} • ${page.title}</span>
+          <span>Page ${pageNum}</span>
+        </div>
+      `;
+      const checklist = loadSqlChecklist();
+      el.querySelectorAll(".chk").forEach((checkbox) => {
+        checkbox.checked = checklist.has(checkbox.dataset.k);
+      });
+      if (page.id.startsWith("sql-")) {
+        el.querySelectorAll("pre").forEach((codeBlock) => {
+          const copyButton = document.createElement("button");
+          copyButton.className = "btn page-copy";
+          copyButton.type = "button";
+          copyButton.textContent = "Copy";
+          copyButton.addEventListener("click", async () => {
+            try {
+              const code = codeBlock.cloneNode(true);
+              code.querySelector(".page-copy")?.remove();
+              await navigator.clipboard.writeText(code.innerText);
+              copyButton.textContent = "Copied";
+              window.setTimeout(() => { copyButton.textContent = "Copy"; }, 1200);
+            } catch (error) {
+              console.error("Could not copy SQL code to clipboard.", error);
+              copyButton.textContent = "Copy failed";
+            }
+          });
+          codeBlock.appendChild(copyButton);
+        });
+      }
+    }
+
+    function renderBook() {
+      state.spread = normalizeSpread(state.spread);
+      const theme = THEMES[state.themeIdx % THEMES.length];
+      document.documentElement.setAttribute("data-theme", theme);
+      document.documentElement.style.setProperty("--font-size", state.fontSize + "px");
+      document.getElementById("themeBtn").textContent = "Theme: " + theme[0].toUpperCase() + theme.slice(1);
+      document.getElementById("singlePageBtn").classList.toggle("active", state.viewMode === "single");
+      document.getElementById("singlePageBtn").setAttribute("aria-pressed", String(state.viewMode === "single"));
+      document.getElementById("spreadBtn").classList.toggle("active", state.viewMode === "spread");
+      document.getElementById("spreadBtn").setAttribute("aria-pressed", String(state.viewMode === "spread"));
+
+      const leftIdx = state.spread;
+      const rightIdx = leftIdx + 1;
+      document.getElementById("book").classList.toggle("single-page", state.viewMode === "single");
+      renderPage(leftPage, PAGES[leftIdx], leftIdx + 1);
+      if (state.viewMode === "spread") {
+        renderPage(rightPage, PAGES[rightIdx], rightIdx + 1);
+      } else {
+        rightPage.innerHTML = "";
+      }
+
+      document.getElementById("prevBtn").disabled = leftIdx <= 0;
+      const shownEnd = Math.min(leftIdx + (state.viewMode === "spread" ? 2 : 1), PAGES.length);
+      document.getElementById("nextBtn").disabled = shownEnd >= PAGES.length;
+
+      document.getElementById("pageCounter").textContent = state.viewMode === "single"
+        ? `Page ${leftIdx + 1} / ${PAGES.length}`
+        : `Pages ${leftIdx + 1}–${shownEnd} / ${PAGES.length}`;
+      const pct = Math.round((shownEnd / PAGES.length) * 100);
+      document.getElementById("progressFill").style.width = pct + "%";
+      document.getElementById("pctLabel").textContent = pct + "%";
+
+      const isBookmarked = state.bookmarks.includes(leftIdx);
+      const bmBtn = document.getElementById("bookmarkBtn");
+      bmBtn.textContent = isBookmarked ? "★ Page saved" : "☆ Bookmark page";
+      bmBtn.classList.toggle("active", isBookmarked);
+
+      renderTOC();
+      renderBookmarks();
+      bookmarkRail.hidden = state.bookmarks.length === 0;
+      const compactRail = window.matchMedia("(max-width: 860px)").matches;
+      bookmarkRail.classList.toggle("collapsed", compactRail && !state.bookmarkRailExpanded);
+      document.getElementById("bookmarkRailToggle").textContent = state.bookmarkRailExpanded ? "Hide" : "Show";
+      document.getElementById("bookmarkRailToggle").setAttribute("aria-expanded", String(state.bookmarkRailExpanded));
+      document.body.classList.toggle("has-bookmarks", state.bookmarks.length > 0);
+      saveState();
+    }
+
+    function renderTOC() {
+      oopSubmenu.classList.toggle("collapsed", !state.submenuOpen);
+      oopArrow.textContent = state.submenuOpen ? "▾" : "▸";
+      document.getElementById("oopMenuBtn").setAttribute("aria-expanded", String(state.submenuOpen));
+      sqlSubmenu.classList.toggle("collapsed", !state.sqlSubmenuOpen);
+      sqlArrow.textContent = state.sqlSubmenuOpen ? "▾" : "▸";
+      document.getElementById("sqlMenuBtn").setAttribute("aria-expanded", String(state.sqlSubmenuOpen));
+      for (const [group, submenu, buttonId, arrowId] of [
+        ["java", javaSubmenu, "javaMenuBtn", "javaArrow"],
+        ["python", pythonSubmenu, "pythonMenuBtn", "pythonArrow"],
+        ["dataStructure", dataStructureSubmenu, "dataStructureMenuBtn", "dataStructureArrow"]
+      ]) {
+        const isOpen = state[`${group}SubmenuOpen`];
+        submenu.classList.toggle("collapsed", !isOpen);
+        document.getElementById(arrowId).textContent = isOpen ? "▾" : "▸";
+        document.getElementById(buttonId).setAttribute("aria-expanded", String(isOpen));
+      }
+      oopSubmenu.innerHTML = "";
+      sqlSubmenu.innerHTML = "";
+      javaSubmenu.innerHTML = "";
+      pythonSubmenu.innerHTML = "";
+      dataStructureSubmenu.innerHTML = "";
+      PAGES.forEach((p, i) => {
+        const submenu = p.chapter === "SQL"
+          ? sqlSubmenu
+          : p.chapter === "Java"
+            ? javaSubmenu
+            : p.chapter === "Python"
+              ? pythonSubmenu
+              : p.chapter === "Data Structure"
+                ? dataStructureSubmenu
+                : oopSubmenu;
+        const btn = document.createElement("button");
+        const visibleEnd = state.spread + (state.viewMode === "spread" ? 1 : 0);
+        btn.className = "toc-item" + (i >= state.spread && i <= visibleEnd ? " active" : "");
+        btn.innerHTML = `<span>${p.title}</span><span class="toc-pg">p.${i + 1}</span>`;
+        btn.onclick = () => jumpToPage(i);
+        submenu.appendChild(btn);
+      });
+    }
+
+    function createBookmarkEntry(index, rail = false) {
+      const page = PAGES[index] || PAGES[0];
+      if (rail) {
+        const card = document.createElement("div");
+        card.className = "bookmark-card";
+        const jumpButton = document.createElement("button");
+        jumpButton.className = "bookmark-card-title";
+        jumpButton.dataset.jumpIndex = String(index);
+        jumpButton.textContent = page.title;
+        const meta = document.createElement("div");
+        meta.className = "bookmark-card-meta";
+        meta.textContent = `${page.chapter} • Page ${index + 1}`;
+        const removeButton = document.createElement("button");
+        removeButton.className = "btn bookmark-remove";
+        removeButton.dataset.removeIndex = String(index);
+        removeButton.textContent = "✓ Read · remove bookmark";
+        card.append(jumpButton, meta, removeButton);
+        return card;
+      }
+
+      const btn = document.createElement("button");
+      btn.className = "toc-item";
+      btn.innerHTML = `<span>${page.title}</span><span class="toc-pg">p.${index + 1}</span>`;
+      btn.onclick = () => jumpToPage(index);
+      return btn;
+    }
+
+    function renderBookmarks() {
+      const box = document.getElementById("bookmarksList");
+      bookmarkRailList.innerHTML = "";
+      document.getElementById("bookmarkCount").textContent = String(state.bookmarks.length);
+      if (!state.bookmarks.length) {
+        box.innerHTML = `<div style="font-size:0.82rem;color:var(--muted);">No bookmarks yet.</div>`;
+        return;
+      }
+      box.innerHTML = "";
+      state.bookmarks.forEach((idx) => {
+        box.appendChild(createBookmarkEntry(idx));
+        bookmarkRailList.appendChild(createBookmarkEntry(idx, true));
+      });
+    }
+
+    function toggleBookmark(index) {
+      if (state.bookmarks.includes(index)) {
+        state.bookmarks = state.bookmarks.filter((savedIndex) => savedIndex !== index);
+      } else {
+        state.bookmarks = [...state.bookmarks, index].sort((a, b) => a - b);
+      }
+      renderBook();
+    }
+
+    function openDrawer() { drawer.classList.add("open"); backdrop.classList.add("open"); }
+    function closeDrawer() { drawer.classList.remove("open"); backdrop.classList.remove("open"); }
+
+    document.getElementById("menuToggle").onclick = openDrawer;
+    document.getElementById("drawerClose").onclick = closeDrawer;
+    backdrop.onclick = closeDrawer;
+
+    document.getElementById("oopMenuBtn").onclick = () => {
+      state.submenuOpen = !state.submenuOpen;
+      renderTOC();
+      saveState();
+    };
+    document.getElementById("sqlMenuBtn").onclick = () => {
+      state.sqlSubmenuOpen = !state.sqlSubmenuOpen;
+      renderTOC();
+      saveState();
+    };
+    for (const [group, buttonId] of [
+      ["java", "javaMenuBtn"],
+      ["python", "pythonMenuBtn"],
+      ["dataStructure", "dataStructureMenuBtn"]
+    ]) {
+      document.getElementById(buttonId).onclick = () => {
+        const stateKey = `${group}SubmenuOpen`;
+        state[stateKey] = !state[stateKey];
+        renderTOC();
+        saveState();
+      };
+    }
+
+    document.getElementById("prevBtn").onclick = () => {
+      state.spread -= state.viewMode === "single" ? 1 : 2;
+      renderBook();
+    };
+    document.getElementById("nextBtn").onclick = () => {
+      state.spread += state.viewMode === "single" ? 1 : 2;
+      renderBook();
+    };
+    document.getElementById("singlePageBtn").onclick = () => {
+      state.viewMode = "single";
+      renderBook();
+    };
+    document.getElementById("spreadBtn").onclick = () => {
+      state.viewMode = "spread";
+      renderBook();
+    };
+
+    document.getElementById("fontInc").onclick = () => { state.fontSize = Math.min(23, state.fontSize + 1); renderBook(); };
+    document.getElementById("fontDec").onclick = () => { state.fontSize = Math.max(13, state.fontSize - 1); renderBook(); };
+    document.getElementById("themeBtn").onclick = () => { state.themeIdx = (state.themeIdx + 1) % THEMES.length; renderBook(); };
+
+    document.getElementById("bookmarkBtn").onclick = () => {
+      toggleBookmark(state.spread);
+    };
+    document.getElementById("book").addEventListener("click", (event) => {
+      const bookmarkButton = event.target.closest("[data-bookmark-page]");
+      if (bookmarkButton) toggleBookmark(Number(bookmarkButton.dataset.bookmarkPage));
+    });
+    document.getElementById("bookmarkRail").addEventListener("click", (event) => {
+      if (event.target.closest("#bookmarkRailToggle")) {
+        state.bookmarkRailExpanded = !state.bookmarkRailExpanded;
+        renderBook();
+        return;
+      }
+      const jumpButton = event.target.closest("[data-jump-index]");
+      const removeButton = event.target.closest("[data-remove-index]");
+      if (jumpButton) jumpToPage(Number(jumpButton.dataset.jumpIndex));
+      if (removeButton) toggleBookmark(Number(removeButton.dataset.removeIndex));
+    });
+    document.getElementById("bookmarksList").addEventListener("click", (event) => {
+      const removeButton = event.target.closest("[data-remove-index]");
+      if (removeButton) toggleBookmark(Number(removeButton.dataset.removeIndex));
+    });
+    document.getElementById("book").addEventListener("change", (event) => {
+      if (!event.target.matches(".chk")) return;
+      const checklist = loadSqlChecklist();
+      if (event.target.checked) checklist.add(event.target.dataset.k);
+      else checklist.delete(event.target.dataset.k);
+      try {
+        localStorage.setItem("sql_360_done_v1", JSON.stringify([...checklist]));
+      } catch (error) {
+        console.error("Could not save SQL checklist progress.", error);
+      }
+    });
+
+    document.getElementById("fullscreenBtn").onclick = () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    };
+
+    document.getElementById("progressTrack").onclick = (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      state.spread = normalizeSpread(Math.floor(ratio * PAGES.length));
+      renderBook();
+    };
+
+    const searchInput = document.getElementById("searchInput");
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) { searchResults.classList.remove("open"); return; }
+      const hits = PAGES.map((p, i) => {
+        const text = p.html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+        const pos = text.toLowerCase().indexOf(q);
+        if (pos === -1 && !p.title.toLowerCase().includes(q)) return null;
+        const snippet = text.slice(Math.max(0, pos - 35), pos + 85);
+        return { i, title: p.title, snippet };
+      }).filter(Boolean);
+
+      searchResults.innerHTML = hits.length
+        ? hits.map((h) => `<div class="search-hit" data-idx="${h.i}"><strong>${h.title}</strong> (p.${h.i + 1})<br><span style="color:var(--muted)">…${h.snippet}…</span></div>`).join("")
+        : `<div class="search-hit" style="color:var(--muted)">No matches found.</div>`;
+      searchResults.classList.add("open");
+
+      searchResults.querySelectorAll(".search-hit[data-idx]").forEach((el) => {
+        el.onclick = () => {
+          state.spread = normalizeSpread(Number(el.dataset.idx));
+          searchResults.classList.remove("open");
+          renderBook();
+        };
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement === searchInput) return;
+      if (e.key === "ArrowRight") { state.spread += state.viewMode === "single" ? 1 : 2; renderBook(); }
+      else if (e.key === "ArrowLeft") { state.spread -= state.viewMode === "single" ? 1 : 2; renderBook(); }
+      else if (e.key === "Escape") { closeDrawer(); searchResults.classList.remove("open"); }
+    });
+
+    async function loadSqlPages() {
+      const response = await fetch("/sql_360_learning_guide.html");
+      if (!response.ok) {
+        throw new Error(`SQL guide request failed: HTTP ${response.status}`);
+      }
+      const source = new DOMParser().parseFromString(await response.text(), "text/html");
+      const sections = [...source.querySelectorAll("main section[data-topic]")];
+      if (sections.length === 0) {
+        throw new Error("SQL guide did not contain any topic sections.");
+      }
+      sections.forEach((sourceSection) => {
+        const section = sourceSection.cloneNode(true);
+        section.classList.add("sql-topic");
+        const heading = section.querySelector("h2");
+        const titleHeading = heading?.cloneNode(true);
+        titleHeading?.querySelector("label")?.remove();
+        const title = titleHeading?.textContent.trim() || `SQL topic ${sourceSection.dataset.topic}`;
+        PAGES.push({
+          id: `sql-${sourceSection.dataset.topic}`,
+          chapter: "SQL",
+          title,
+          kicker: `SQL 360° • Topic ${sourceSection.dataset.topic}`,
+          html: section.innerHTML
+        });
+      });
+    }
+
+    async function loadProgrammingPages() {
+      const frame = document.createElement("iframe");
+      frame.hidden = true;
+      frame.title = "Java, Python and Data Structures content source";
+      frame.src = "/java_python_ds_360_ebook.html";
+      const loaded = new Promise((resolve, reject) => {
+        frame.addEventListener("load", resolve, { once: true });
+        frame.addEventListener("error", () => reject(new Error("Java/Python/DS guide failed to load.")), { once: true });
+      });
+      document.body.appendChild(frame);
+      await loaded;
+
+      const sourcePages = frame.contentWindow?.JAVA_PYTHON_DS_PAGES;
+      if (!Array.isArray(sourcePages) || sourcePages.length === 0) {
+        throw new Error("Java/Python/DS guide did not expose any lesson pages.");
+      }
+
+      sourcePages.forEach((sourcePage, index) => {
+        if (typeof sourcePage.title !== "string" || typeof sourcePage.html !== "string") {
+          throw new Error(`Java/Python/DS lesson ${index + 1} is incomplete.`);
+        }
+        PAGES.push({
+          id: `programming-${index + 1}`,
+          chapter: sourcePage.group,
+          title: sourcePage.title,
+          kicker: `${sourcePage.group} • 360° Learning Guide`,
+          html: sourcePage.html
+        });
+      });
+    }
+
+    loadSqlPages()
+      .then(loadProgrammingPages)
+      .then(renderBook)
+      .catch((error) => {
+        console.error("Could not load all learning guides.", error);
+        PAGES.push({
+          id: "guide-load-error",
+          chapter: "Learning guides",
+          title: "A learning guide could not be loaded",
+          kicker: "E-book • Loading error",
+          html: `<h2>A learning guide could not be loaded</h2><p>${error.message}</p><p>Confirm the Go server is running and the SQL and Java/Python/data-structures HTML files are deployed with the embedded e-book.</p>`
+        });
+        renderBook();
+      });
+  </script>
+</body>
+</html>
